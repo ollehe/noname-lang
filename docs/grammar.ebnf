@@ -1,0 +1,42 @@
+program         = { top_level_decl } ;
+
+top_level_decl  = func_decl | struct_decl ;
+
+struct_decl     = "struct" , identifier , "{" , { field_decl } , "}" , ";" ;
+field_decl      = identifier , ":" , type , ";" ;
+
+func_decl       = "fn" , identifier , "(" , [ param_list ] , ")" ,
+                  [ "->" , type ] , block ;
+
+param_list      = param , { "," , param } ;
+param           = identifier , ":" , type ;
+
+block           = "{" , { statement } , "}" ;
+
+statement       = var_decl | assignment | expr_stmt | if_stmt | while_stmt | return_stmt ;
+
+var_decl        = "let" , [ "mut" ] , identifier , ":" , type , [ "=" , expression ] , ";" ;
+assignment      = lvalue , "=" , expression , ";" ;
+expr_stmt       = expression , ";" ;
+if_stmt         = "if" , "(" , expression , ")" , block , [ "else" , block ] ;
+while_stmt      = "while" , "(" , expression , ")" , block ;
+return_stmt     = "return" , [ expression ] , ";" ;
+
+expression      = logic_or ;
+logic_or        = logic_and , { "||" , logic_and } ;
+logic_and       = equality , { "&&" , equality } ;
+equality        = comparison , { ("==" | "!=") , comparison } ;
+comparison      = addition , { ("<" | ">" | "<=" | ">=") , addition } ;
+addition        = multiplication , { ("+" | "-") , multiplication } ;
+multiplication  = unary , { ("*" | "/") , unary } ;
+unary           = [ ("!" | "-" | "&" | "*") ] , primary ;
+primary         = number | string | char | "true" | "false" | identifier | "(" , expression , ")" ;
+
+type            = primitive_type | pointer_type | struct_type ;
+primitive_type  = "int64" | "bool" | "char" | "string" ;
+pointer_type    = "*" , type ;
+struct_type     = identifier ;
+
+number          = digit , { digit } ;
+string          = '"' , { any_char } , '"' ;
+char            = "'" , printable_char , "'" ;
