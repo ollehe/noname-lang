@@ -1,0 +1,2 @@
+# noname-lang
+Learning opportunit
