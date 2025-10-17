@@ -1,6 +1,4 @@
-
 (* ===== Program Structure ===== *)
-
 program         = { top_level_decl } ;
 
 top_level_decl  = func_decl | struct_decl ;
@@ -30,7 +28,7 @@ statement       = var_decl
                 | for_stmt
                 | return_stmt ;
 
-var_decl        = "let", identifier , ":" , type ,
+var_decl        = "let" , identifier , ":" , type ,
                   [ "=" , expression ] , ";" ;
 
 assignment      = lvalue , "=" , expression , ";" ;
@@ -42,16 +40,22 @@ if_stmt         = "if" , "(" , expression , ")" , block ,
 
 while_stmt      = "while" , "(" , expression , ")" , block ;
 
-for_stmt        = "for" , "(" , statement , expression , ";" , expression , ")" , block ;
+(* For header restricted to commonly used initializer forms (C-like) *)
+for_stmt        = "for" , "(" ,
+                    ( var_decl | assignment | expr_stmt ) ,
+                    expression , ";" , expression ,
+                  ")" , block ;
 
 return_stmt     = "return" , [ expression ] , ";" ;
 
 (* ===== L-values (Assignment Targets) ===== *)
 
 lvalue          = identifier
-                | "*" , unary
+                | "*" , lvalue
                 | postfix , "." , identifier
                 | postfix , "->" , identifier ;
+
+(* Note: postfix is the production for primary with optional member/call/deref suffixes *)
 
 (* ===== Expressions (Operator Precedence) ===== *)
 
@@ -91,13 +95,16 @@ primary         = number_literal
 
 (* ===== Types ===== *)
 
+(* Allow type references to be just the identifier for struct types;
+   pointer arrows are represented by trailing '*' tokens *)
 type            = base_type , { "*" } ;
 
 base_type       = primitive_type | struct_type ;
 
-primitive_type  = "int64" | "double" | "bool" | "char" | "string" ;
+primitive_type  = "int64" | "double" | "bool" | "char" ;
 
-struct_type     = "struct" , identifier ;
+(* Using identifier for struct type reference (C++/Rust-style): *)
+struct_type     = identifier ;
 
 (* ===== Lexical Tokens ===== *)
 
@@ -115,29 +122,15 @@ exponent        = ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ;
 string_literal  = '"' , { string_char } , '"' ;
 
 string_char     = ? any character except '"' and '\' ?
-                | "\\" , escape_seq ;
+                | "\"", escape_seq ;
 
 char_literal    = "'" , char_content , "'" ;
 
 char_content    = ? any character except "'" and '\' ?
-                | "\\" , escape_seq ;
-
+                | "\"", escape_seq ;
+Keyword
 escape_seq      = "n" | "t" | "r" | "\\" | '"' | "'" | "0" ;
 
-letter          = "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i"
-                | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r"
-                | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z"
-                | "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I"
-                | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R"
-                | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+letter          = "a" | "b" | ... | "Z" ;  (* abbreviated for readability *)
 
-digit           = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
-
-(* ===== Whitespace and Comments (ignored by lexer) ===== *)
-
-whitespace      = " " | "\t" | "\n" | "\r" ;
-
-line_comment    = "//" , { ? any character except newline ? } , "\n" ;
-
-block_comment   = "/*" , { ? any character ? } , "*/" ;
-
+digit           = "0" | "1" | ... | "9" ;

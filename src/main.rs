@@ -1,6 +1,3 @@
-mod lexer;
-
-fn main() -> i64
-{
-    return 0
-}
+pub mod lexer;
+pub mod parser;
+fn main() {}
