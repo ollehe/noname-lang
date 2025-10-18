@@ -13,7 +13,7 @@ let u: bool = true // or false
 let x_ptr: int@ = null;
 
 // assign reference
-x_ptr = &x;
+x_ptr <- x;
 
 // dereference
 @x_ptr = 19; // this changes x to 19;
