@@ -1,3 +1,76 @@
-let x: int = 3;
-let y: int = x * 2 + 5;
-print(y);
+// Comments like this
+
+// primitives like this
+let x: int = 3; // always 64 bit precish
+let y: char = "a";
+let z: double = 1.04291; // double precision
+let u: bool = true // or false
+
+// arithmetics in the normal way with +,-,*,/,%
+// bitwise ops with & (and),^(xor),| (or),<< (left shift), >> (right shift), ~ (not)
+
+// pointers like
+let x_ptr: int@ = null;
+
+// assign reference
+x_ptr = &x;
+
+// dereference
+@x_ptr = 19; // this changes x to 19;
+
+// structs like this
+struct foo
+{
+	baz: int,
+	bar: char,
+};
+
+// declaration
+let s: struct foo; // gives garbage values
+
+// initialization
+let s: struct foo = { .baz = 10, .bar = "2"};
+
+// access elements by ->
+foo->baz = 1;
+
+// access by reference
+let fib: struct foo@ = &foo;
+@fib->baz = 13; // this changes foo->baz
+
+// logical comparisons
+a == b;
+a > b;
+a < b;
+a >= b;
+a <= b;
+a != b;
+
+// boolean operators
+true and false; // evaluates to false
+true or false; // evaluates to true
+not true; // evaluates to false
+
+// loops and conditionals
+for(let i: int = 0; i< 10; i++)
+{
+	print(i);
+}
+let j:int =0;
+while(j <10)
+{
+	j=j+1;
+}
+if( j >10 )
+{
+	j=j-1;
+}
+else
+{
+	print("Skib");
+}
+// Define functions as
+def foo(bar: int, baz: int) -> bool
+{
+	return bar > 2 and baz <= 2;
+}
