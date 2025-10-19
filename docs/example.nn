@@ -22,11 +22,11 @@ x_ptr <- x;
 struct foo
 {
 	baz: int,
-	bar: char,
+	bar: char
 };
 
 // declaration
-let s: struct foo; // gives garbage values
+let s: struct foo; // gives default values
 
 // initialization
 let s: struct foo = { .baz = 10, .bar = "2"};
