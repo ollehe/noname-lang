@@ -1,136 +1,135 @@
-(* ===== Program Structure ===== *)
-program         = { top_level_decl } ;
+// https://github.com/antlr/grammars-v4/blob/master/c/C.g4
 
-top_level_decl  = func_decl | struct_decl ;
+program
+	: declaration*
+	  EOF
+	;
+declaration
+	: comment
+	| variableDeclaration
+	| structDeclaration
+	| functionDeclaration
+	;
 
-(* ===== Struct Declarations ===== *)
+comment
+	: '//'+
+	;
 
-struct_decl     = "struct" , identifier , "{" , { field_decl } , "}" , ";" ;
-field_decl      = identifier , ":" , type , ";" ;
+variableDeclaration
+	: 'let'
+	  identifier
+	  ':'
+	  genericType
+	  pointer?
+	  assignment?
+	  ';'
+	;
 
-(* ===== Function Declarations ===== *)
+structDeclaration
+	: 'struct'
+	  identifier
+	  '{'
+	  fieldList+
+	  '}'
+	  ';'
+	;
 
-func_decl       = "def" , identifier , "(" , [ param_list ] , ")" ,
-                  [ "->" , type ] , block ;
+functionDeclaration
+	: 'def'
+	  identifier
+	  '('
+	  fieldList?
+	  ')'
+	  '->'
+	  genericType
+	  '{'
+	  genericExpression*
+	  '}'
+	;
 
-param_list      = param , { "," , param } ;
-param           = identifier , ":" , type ;
+fieldList
+	: fieldDeclaration (',' fieldDeclaration) ','?
 
-(* ===== Statements ===== *)
+fieldDeclaration
+	: identifier
+	  ':'
+	  genericType
+	;
 
-block           = "{" , { statement } , "}" ;
+genericType
+	: baseType pointer*
+	;
 
-statement       = var_decl
-                | assignment
-                | expr_stmt
-                | if_stmt
-                | while_stmt
-                | for_stmt
-                | return_stmt ;
+baseType
+	: primitiveType
+	| 'struct' identifier
+	;
 
-var_decl        = "let" , identifier , ":" , type ,
-                  [ "=" , expression ] , ";" ;
+primitiveType
+	: 'double'
+	| 'int'
+	| 'char'
+	| 'bool'
+	;
 
-assignment      = lvalue , "=" , expression , ";" ;
+pointer
+	: '@'
+	;
 
-expr_stmt       = expression , ";" ;
+assignment
+	: '=' genericExpression
+	;
 
-if_stmt         = "if" , "(" , expression , ")" , block ,
-                  [ "else" , block ] ;
+logicalOperator
+	: 'and'
+	| 'or'
+	| 'not'
+	;
 
-while_stmt      = "while" , "(" , expression , ")" , block ;
+arithmeticOperator
+	: '*'
+	| '+'
+	| '-'
+	| '/'
+	| '%'
+	;
 
-(* For header restricted to commonly used initializer forms (C-like) *)
-for_stmt        = "for" , "(" ,
-                    ( var_decl | assignment | expr_stmt ) ,
-                    expression , ";" , expression ,
-                  ")" , block ;
+bitwiseOperator
+	: '&'
+	| '|'
+	| '^'
+	| '~'
+	| '<<'
+	| '>>'
+	;
 
-return_stmt     = "return" , [ expression ] , ";" ;
+logicalComparison
+	: '=='
+	| '>'
+	| '<'
+	| '>='
+	| '<='
+	| '!='
+	;
 
-(* ===== L-values (Assignment Targets) ===== *)
+primitiveType
+	: 'double'
+	| 'int'
+	| 'bool'
+	| 'char'
+	;
 
-lvalue          = identifier
-                | "*" , lvalue
-                | postfix , "." , identifier
-                | postfix , "->" , identifier ;
+identifier
+	: [a-zA-Z_][a-zA-Z_0-9]*
+	;
 
-(* Note: postfix is the production for primary with optional member/call/deref suffixes *)
+integer
+	: [0-9]+
+	;
 
-(* ===== Expressions (Operator Precedence) ===== *)
+double
+	: [0-9]+ '.' [0-9]+
+	;
 
-expression      = logic_or ;
-
-logic_or        = logic_and , { "||" , logic_and } ;
-
-logic_and       = equality , { "&&" , equality } ;
-
-equality        = comparison , { ( "==" | "!=" ) , comparison } ;
-
-comparison      = addition , { ( "<" | ">" | "<=" | ">=" ) , addition } ;
-
-addition        = multiplication , { ( "+" | "-" ) , multiplication } ;
-
-multiplication  = unary , { ( "*" | "/" | "%" ) , unary } ;
-
-unary           = ( "!" | "-" | "&" | "*" ) , unary
-                | postfix ;
-
-postfix         = primary , { postfix_op } ;
-
-postfix_op      = "." , identifier
-                | "->" , identifier
-                | "(" , [ arg_list ] , ")" ;
-
-arg_list        = expression , { "," , expression } ;
-
-primary         = number_literal
-                | string_literal
-                | char_literal
-                | "true"
-                | "false"
-                | "null"
-                | identifier
-                | "(" , expression , ")" ;
-
-(* ===== Types ===== *)
-
-(* Allow type references to be just the identifier for struct types;
-   pointer arrows are represented by trailing '*' tokens *)
-type            = base_type , { "*" } ;
-
-base_type       = primitive_type | struct_type ;
-
-primitive_type  = "int64" | "double" | "bool" | "char" ;
-
-(* Using identifier for struct type reference (C++/Rust-style): *)
-struct_type     = identifier ;
-
-(* ===== Lexical Tokens ===== *)
-
-identifier      = ( letter | "_" ) , { letter | digit | "_" } ;
-
-number_literal  = integer_literal | float_literal ;
-
-integer_literal = digit , { digit } ;
-
-float_literal   = digit , { digit } , "." , digit , { digit } , [ exponent ]
-                | digit , { digit } , exponent ;
-
-exponent        = ( "e" | "E" ) , [ "+" | "-" ] , digit , { digit } ;
-
-string_literal  = '"' , { string_char } , '"' ;
-
-string_char     = ? any character except '"' and '\' ?
-                | "\"", escape_seq ;
-
-char_literal    = "'" , char_content , "'" ;
-
-char_content    = ? any character except "'" and '\' ?
-                | "\"", escape_seq ;
-Keyword
-escape_seq      = "n" | "t" | "r" | "\\" | '"' | "'" | "0" ;
-
-letter          = "a" | "b" | ... | "Z" ;  (* abbreviated for readability *)
-
-digit           = "0" | "1" | ... | "9" ;
+whiteSpace
+	: [ \t\r\n]+ -> skip ;
