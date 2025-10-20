@@ -25,18 +25,18 @@ struct foo
 	bar: char
 };
 
-// declaration
+// declaration or initialization
 let s: struct foo; // gives default values
 
-// initialization
-let s: struct foo = { .baz = 10, .bar = "2"};
+let s: struct foo = { baz = 10, bar = "2"};
 
-// access elements by ->
-foo->baz = 1;
+// access elements by ::
+s::baz = 1;
 
 // access by reference
-let fib: struct foo@ = &foo;
-@fib->baz = 13; // this changes foo->baz
+let fib: struct foo@ <- s;
+@fib::baz = 13; // this changes s::baz
+fib->baz  = 13; // or this
 
 // logical comparisons
 a == b;
