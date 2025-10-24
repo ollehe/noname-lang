@@ -26,7 +26,7 @@ variableDeclaration
 
 variableInitialization
 	: assignmentOperator
-	  genericExpression
+	  expression
 	;
 
 structDeclaration
@@ -47,9 +47,18 @@ functionDeclaration
 	  '->'
 	  genericType
 	  '{'
-	  genericExpression*
+	  statement*
 	  '}'
 	;
+
+statement
+	: expression
+	| forStatement
+	| ifStatement
+	| printStatement
+	| returnStatement
+	| whileStatement
+	| block ;
 
 fieldList
 	: fieldDeclaration
@@ -82,21 +91,23 @@ primitiveType
 variableAssignment
 	: variable
 	  assignmentOperator
-	  genericExpression
+	  expression
 	;
 
 variable
 	: pointer*
-	  identifier
+	  primary
 	  memberAccess*
 	;
 
-
-memberAccess
-	: ('->' identifier)
-	| ('::' identifier)
+primary
+	: identifier
+	| '(' variable ')'
 	;
 
+memberAccess
+	: ('->' | '::') identifier
+	;
 
 assignmentOperator
 	: '='
@@ -151,6 +162,10 @@ integer
 double
 	: [0-9]+ '.' [0-9]+
 	;
+
+char
+	: "\"" <any char except "\"">* "\"" ;
+
 
 whiteSpace
 	: [ \t\r\n]+ -> skip ;
