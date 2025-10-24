@@ -38,6 +38,15 @@ structDeclaration
 	  ';'
 	;
 
+structAssignment
+	: identifier
+	  '='
+	  '{'
+	  structAssignmentList
+	  '}'
+	  ';'
+	;
+
 functionDeclaration
 	: 'def'
 	  identifier
@@ -51,15 +60,6 @@ functionDeclaration
 	  '}'
 	;
 
-statement
-	: expression
-	| forStatement
-	| ifStatement
-	| printStatement
-	| returnStatement
-	| whileStatement
-	| block ;
-
 fieldList
 	: fieldDeclaration
 	  (',' fieldDeclaration)*
@@ -70,6 +70,18 @@ fieldDeclaration
 	: identifier
 	  ':'
 	  genericType
+	;
+
+structAssignmentList
+	: structFieldDeclaration
+	  (',' structFieldDeclaration)*
+	  ','?
+	;
+
+structFieldDeclaration
+	: identifier
+	  '='
+	  expression
 	;
 
 genericType
@@ -92,12 +104,57 @@ variableAssignment
 	: variable
 	  assignmentOperator
 	  expression
+	  ';'
 	;
 
 variable
 	: pointer*
 	  primary
 	  memberAccess*
+	;
+
+statement
+	: variableAssignment
+	| structAssignment
+	| variableDeclaration
+	| expression ';'
+	| forStatement
+	| ifStatement
+	| printStatement
+	| returnStatement
+	| whileStatement
+	| block ;
+
+ifStatement
+	: 'if'
+	  '('
+	  expression
+	  ')'
+	  block
+	  ( 'else' block)?
+	;
+
+whileStatement
+	: 'while'
+	  '(' expression ')'
+	  block
+	;
+
+forStatement
+	: 'for'
+	  '('
+	  (variableDeclaration | variableAssignment | expression)?
+	  ';'
+	  expression?
+	  ';'
+	  (variableAssignment | expression)?
+	  ')'
+      block
+    ;
+
+block
+	:
+	'{' statement* '}'
 	;
 
 primary
@@ -150,7 +207,6 @@ logicalComparison
 	| '!='
 	;
 
-
 identifier
 	: [a-zA-Z_][a-zA-Z_0-9]*
 	;
@@ -165,7 +221,6 @@ double
 
 char
 	: "\"" <any char except "\"">* "\"" ;
-
 
 whiteSpace
 	: [ \t\r\n]+ -> skip ;
