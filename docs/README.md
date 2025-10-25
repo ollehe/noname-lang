@@ -29,7 +29,7 @@ javac NoName*.java
 
 Run test files
 ```
-grun Lang program -tree < test.nn
+grun NoName program -tree < example.nn
 ```
 
 

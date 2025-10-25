@@ -1,76 +1,46 @@
 // Comments like this
 
-// primitives like this
-let x: int = 3; // always 64 bit precish
+let x: int = 3;
 let y: char = 'a';
-let z: double = 1.04291; // double precision
-let u: bool = true; // or false
+let z: double = 1.04291;
+let u: bool = true;
 
-// arithmetics in the normal way with +,-,*,/,%
-// bitwise ops with & (and),^(xor),| (or),<< (left shift), >> (right shift), ~ (not)
-
-// pointers like
-let x_ptr: int@ = null;
-
-// assign reference
-x_ptr <- x;
-
-// dereference
-@x_ptr = 19; // this changes x to 19;
-
-// structs like this
-struct foo
-{
-	baz: int,
-	bar: char
+struct foo {
+    baz: int,
+    bar: char
 };
 
-// declaration or initialization
-let s: struct foo; // gives default values
+let s: struct foo;
+let s: struct foo = { baz = 10, bar = '2' };
 
-let s: struct foo = { baz = 10, bar = '2'};
+def main() -> int {
+    let x_ptr: int@ = null;
+    x_ptr <- x;
+    @x_ptr = 19;
 
-// access elements by ::
-s::baz = 1;
+    s::baz = 1;
 
-// access by reference
-let fib: struct foo@ <- s;
-@fib::baz = 13; // this changes s::baz
-fib->baz  = 13; // or this
+    let fib: struct foo@ <- s;
+    @fib::baz = 13;
+    fib->baz = 13;
 
-// logical comparisons
-a == b;
-a > b;
-a < b;
-a >= b;
-a <= b;
-a != b;
+    a == b;
+    a > b;
 
-// boolean operators
-true and false; // evaluates to false
-true or false; // evaluates to true
-not true; // evaluates to false
+    for(let i: int = 0; i < 10; i = i + 1) {
+        print(i);
+    }
 
-// loops and conditionals
-for(let i: int = 0; i< 10; i++)
-{
-	print(i);
-}
-let j:int =0;
-while(j <10)
-{
-	j=j+1;
-}
-if( j >10 )
-{
-	j=j-1;
-}
-else
-{
-	print('Skib');
-}
-// Define functions as
-def foo(bar: int, baz: int) -> bool
-{
-	return bar > 2 and baz <= 2;
+    let j:int = 0;
+    while(j < 10) {
+        j = j + 1;
+    }
+
+    if(j > 10) {
+        j = j - 1;
+    } else {
+        print("Skib");
+    }
+
+    return 0;
 }

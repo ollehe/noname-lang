@@ -66,6 +66,7 @@ primitive_type
 	| 'int'
 	| 'char'
 	| 'bool'
+	| 'string'
 	;
 
 variable_assignment
@@ -163,14 +164,21 @@ while_statement
 for_statement
 	: 'for'
 	  '('
-	  (variable_declaration | variable_assignment | expression)?
-	  ';'
-	  expression?
-	  ';'
-	  (variable_assignment | expression)?
+	  (var_decl_no_semi | var_assign_no_semi | expression)? ';'
+	  expression? ';'
+	  (var_assign_no_semi | expression)?
 	  ')'
 	  block
 	;
+
+var_decl_no_semi
+	: 'let' IDENTIFIER ':' generic_type variable_initialization?
+	;
+
+var_assign_no_semi
+	: variable assignment_operator expression
+	;
+
 
 return_statement
 	: 'return' expression? ';'
@@ -198,6 +206,7 @@ literal
 	| DOUBLE
 	| CHAR
 	| BOOLEAN
+	| STRING
 	;
 
 // ==================== Lexer Rules ====================
@@ -216,6 +225,10 @@ DOUBLE
 
 CHAR
 	: '\'' ~['\r\n] '\''
+	;
+
+STRING
+	: '"' (~["\r\n\\] | '\\' .)* '"'
 	;
 
 BOOLEAN
