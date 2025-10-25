@@ -2,9 +2,9 @@
 
 // primitives like this
 let x: int = 3; // always 64 bit precish
-let y: char = "a";
+let y: char = 'a';
 let z: double = 1.04291; // double precision
-let u: bool = true // or false
+let u: bool = true; // or false
 
 // arithmetics in the normal way with +,-,*,/,%
 // bitwise ops with & (and),^(xor),| (or),<< (left shift), >> (right shift), ~ (not)
@@ -28,7 +28,7 @@ struct foo
 // declaration or initialization
 let s: struct foo; // gives default values
 
-let s: struct foo = { baz = 10, bar = "2"};
+let s: struct foo = { baz = 10, bar = '2'};
 
 // access elements by ::
 s::baz = 1;
@@ -67,7 +67,7 @@ if( j >10 )
 }
 else
 {
-	print("Skib");
+	print('Skib');
 }
 // Define functions as
 def foo(bar: int, baz: int) -> bool
