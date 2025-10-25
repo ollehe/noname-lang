@@ -12,7 +12,7 @@ declaration
 	;
 
 comment
-	: '//'+
+	: '//' ~[\r\n]* -> skip
 	;
 
 variableDeclaration
@@ -45,6 +45,10 @@ structAssignment
 	  structAssignmentList
 	  '}'
 	  ';'
+	;
+
+structInit
+	: '{' structAssignmentList? '}'
 	;
 
 functionDeclaration
@@ -115,15 +119,80 @@ variable
 
 statement
 	: variableAssignment
-	| structAssignment
 	| variableDeclaration
+	| structAssignment
 	| expression ';'
 	| forStatement
 	| ifStatement
-	| printStatement
 	| returnStatement
 	| whileStatement
-	| block ;
+	| block
+	;
+
+expression
+	: logic_or
+	;
+
+logic_or
+	: logic_and ('or' logic_and)*
+	;
+
+logic_and
+	: bit_or ('and' bit_or)*
+	;
+
+bit_or
+	: bit_xor ('|' bit_xor)*
+	;
+
+bit_xor
+	: bit_and ('^' bit_and)*
+	;
+
+bit_and
+	: bit_shift ('&' bit_shift)*
+	;
+
+bit_shift
+	: equality (('<<' | '>>') equality)*
+	;
+
+equality
+	: comparison (('!=' | '==') comparison)*
+	;
+
+comparison
+	: term (('>' | '>=' | '<' | '<=') term)*
+	;
+
+term
+	: factor (('+' | '-') factor)*
+	;
+
+factor
+	: unary (('*' | '/' | '%') unary)*
+	;
+
+unary
+	: ('!' | '-' | '~' | '@') unary
+	| call
+	;
+
+call
+	: primary ( '(' arguments? ')' | '::' identifier | '->' identifier )*
+	;
+
+arguments
+	: expression (',' expression)* ','?
+	;
+
+primary
+	: literal
+	| identifier
+	| '(' expression ')'
+	| structInit
+	;
+
 
 ifStatement
 	: 'if'
@@ -149,18 +218,19 @@ forStatement
 	  ';'
 	  (variableAssignment | expression)?
 	  ')'
-      block
-    ;
+	  block
+	;
+
+
+returnStatement
+	: 'return' expression? ';'
+	;
 
 block
 	:
 	'{' statement* '}'
 	;
 
-primary
-	: identifier
-	| '(' variable ')'
-	;
 
 memberAccess
 	: ('->' | '::') identifier
@@ -175,37 +245,6 @@ pointer
 	: '@'
 	;
 
-logicalOperator
-	: 'and'
-	| 'or'
-	| 'not'
-	;
-
-arithmeticOperator
-	: '*'
-	| '+'
-	| '-'
-	| '/'
-	| '%'
-	;
-
-bitwiseOperator
-	: '&'
-	| '|'
-	| '^'
-	| '~'
-	| '<<'
-	| '>>'
-	;
-
-logicalComparison
-	: '=='
-	| '>'
-	| '<'
-	| '>='
-	| '<='
-	| '!='
-	;
 
 identifier
 	: [a-zA-Z_][a-zA-Z_0-9]*
@@ -220,7 +259,21 @@ double
 	;
 
 char
-	: "\"" <any char except "\"">* "\"" ;
+	: '\'' ~['\r\n] '\''
+	;
+
+literal
+	: integer
+	| double
+	| char
+	| boolean
+	;
+
+boolean
+	: 'true'
+	| 'false'
+	;
+
 
 whiteSpace
 	: [ \t\r\n]+ -> skip ;
