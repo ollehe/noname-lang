@@ -26,3 +26,9 @@ target
 *.interp
 *.tokens
 *.log
+
+# venv
+.venv
+
+fuzz/.gen/*
+fuzz/generated/*
