@@ -6,18 +6,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Install Java and ANTLR
         run: |
           sudo apt update
           sudo apt install -y openjdk-17-jdk wget
           cd /usr/local/lib
           sudo wget https://www.antlr.org/download/antlr-4.13.1-complete.jar
-          echo 'export CLASSPATH=".:/usr/local/lib/antlr-4.13.1-complete.jar:$CLASSPATH"' >> $GITHUB_ENV
+          echo "CLASSPATH=.:/usr/local/lib/antlr-4.13.1-complete.jar" >> $GITHUB_ENV
+
       - name: Generate and Compile
         working-directory: docs
         run: |
           java -jar /usr/local/lib/antlr-4.13.1-complete.jar -visitor NoName.g4
           javac NoName*.java
+
       - name: Smoke Test
         working-directory: docs
         run: |
