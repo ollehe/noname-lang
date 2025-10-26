@@ -10,14 +10,12 @@ jobs:
         run: |
           sudo apt update
           sudo apt install -y openjdk-17-jdk wget
-          cd /usr/local/lib
+          cd ~/usr/local/lib
           sudo wget https://www.antlr.org/download/antlr-4.13.1-complete.jar
           echo 'export CLASSPATH=".:/usr/local/lib/antlr-4.13.1-complete.jar:$CLASSPATH"' >> $GITHUB_ENV
       - name: Generate and Compile
         run: |
-          cd docs
-          antlr4 NoName.g4
-          antlr4 -visitor NoName.g4
+          java -jar /usr/local/lib/antlr-4.13.1-complete.jar -visitor docs/NoName.g4
           javac NoName*.java
       - name: Smoke Test
         run: |
