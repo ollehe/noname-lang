@@ -11,16 +11,16 @@ struct foo {
 };
 
 let s: struct foo;
-let s: struct foo = { baz = 10, bar = '2' };
+let s: struct foo = { baz : 10, bar : '2' };
 
 def main() -> int {
     let x_ptr: int@ = null;
-    x_ptr <- x;
+    x_ptr = ref x;
     @x_ptr = 19;
 
     s::baz = 1;
 
-    let fib: struct foo@ <- s;
+    let fib: struct foo@ = ref s;
     @fib::baz = 13;
     fib->baz = 13;
 

@@ -13,7 +13,7 @@ declaration
 	;
 
 variable_declaration
-	: 'let' IDENTIFIER ':' generic_type variable_initialization? ';'
+	: LET IDENTIFIER ':' generic_type variable_initialization? ';'
 	;
 
 variable_initialization
@@ -21,35 +21,28 @@ variable_initialization
 	;
 
 struct_declaration
-	: 'struct' IDENTIFIER '{' field_list? '}' ';'
+	: STRUCT IDENTIFIER '{' field_list? '}' ';'
 	;
 
-struct_assignment
-	: variable '=' struct_init ';'
-	;
-
-struct_init
-	: '{' struct_assignment_list? '}'
-	;
 
 function_declaration
-	: 'def' IDENTIFIER '(' field_list? ')' '->' generic_type block
+	: DEF IDENTIFIER '(' field_list? ')' '->' generic_type block
 	;
 
 field_list
-	: field_declaration (',' field_declaration)* ','?
+	: field_declaration (',' field_declaration)*
 	;
 
 field_declaration
 	: IDENTIFIER ':' generic_type
 	;
 
-struct_assignment_list
-	: structfield_declaration (',' structfield_declaration)* ','?
+structfield_declaration_list
+	: structfield_declaration (',' structfield_declaration)*
 	;
 
 structfield_declaration
-	: IDENTIFIER '=' expression
+	: IDENTIFIER ':' expression
 	;
 
 generic_type
@@ -58,7 +51,7 @@ generic_type
 
 base_type
 	: primitive_type
-	| 'struct' IDENTIFIER
+	| STRUCT IDENTIFIER
 	;
 
 primitive_type
@@ -70,17 +63,13 @@ primitive_type
 	;
 
 variable_assignment
-	: variable assignment_operator expression ';'
+	: expression assignment_operator expression ';'
 	;
 
-variable
-	: pointer* primary member_access*
-	;
 
 statement
 	: variable_assignment
 	| variable_declaration
-	| struct_assignment
 	| expression ';'
 	| for_statement
 	| if_statement
@@ -94,11 +83,11 @@ expression
 	;
 
 logic_or
-	: logic_and ('or' logic_and)*
+	: logic_and ( OR logic_and)*
 	;
 
 logic_and
-	: bit_or ('and' bit_or)*
+	: bit_or ( AND bit_or)*
 	;
 
 bit_or
@@ -134,35 +123,41 @@ factor
 	;
 
 unary
-	: ('!' | '-' | '~' | '@') unary
+	: ('!' | '-' | '~' | '@' | REF ) unary
 	| call
 	;
 
 call
-	: primary ( '(' arguments? ')' | '::' IDENTIFIER | '->' IDENTIFIER )*
+	: primary postfix_part*
+	;
+
+postfix_part
+	: '(' arguments? ')'
+	| '::' IDENTIFIER
+	| '->' IDENTIFIER
 	;
 
 arguments
-	: expression (',' expression)* ','?
+	: expression (',' expression)*
 	;
 
 primary
 	: literal
 	| IDENTIFIER
 	| '(' expression ')'
-	| struct_init
+	| '{' structfield_declaration_list? '}'
 	;
 
 if_statement
-	: 'if' '(' expression ')' block ('else' block)?
+	: IF '(' expression ')' block (ELSE block)?
 	;
 
 while_statement
-	: 'while' '(' expression ')' block
+	: WHILE '(' expression ')' block
 	;
 
 for_statement
-	: 'for'
+	: FOR
 	  '('
 	  (var_decl_no_semi | var_assign_no_semi | expression)? ';'
 	  expression? ';'
@@ -172,29 +167,25 @@ for_statement
 	;
 
 var_decl_no_semi
-	: 'let' IDENTIFIER ':' generic_type variable_initialization?
+	: LET IDENTIFIER ':' generic_type variable_initialization?
 	;
 
 var_assign_no_semi
-	: variable assignment_operator expression
+	: expression assignment_operator expression
 	;
 
 
 return_statement
-	: 'return' expression? ';'
+	: RETURN expression? ';'
 	;
 
 block
 	: '{' statement* '}'
 	;
 
-member_access
-	: ('->' | '::') IDENTIFIER
-	;
 
 assignment_operator
 	: '='
-	| '<-'
 	;
 
 pointer
@@ -207,9 +198,56 @@ literal
 	| CHAR
 	| BOOLEAN
 	| STRING
+	| NULL
 	;
 
 // ==================== Lexer Rules ====================
+
+
+
+LET
+	: 'let'
+	;
+
+DEF
+	: 'def'
+	;
+
+STRUCT
+	: 'struct'
+	;
+
+REF
+	: 'ref'
+	;
+
+IF
+	: 'if'
+	;
+
+ELSE
+	: 'else'
+	;
+
+WHILE
+	: 'while'
+	;
+
+FOR
+	: 'for'
+	;
+
+AND
+	: 'and'
+	;
+
+OR
+	: 'or'
+	;
+
+RETURN
+	: 'return'
+	;
 
 IDENTIFIER
 	: [a-zA-Z_][a-zA-Z_0-9]*
@@ -234,6 +272,10 @@ STRING
 BOOLEAN
 	: 'true'
 	| 'false'
+	;
+
+NULL
+	: 'null'
 	;
 
 // Comments and whitespace
