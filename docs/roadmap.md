@@ -1,37 +1,96 @@
-# noname Language Roadmap (AI generated)
+# noname Compiler Roadmap
 
-## Phase 1: Foundations
-- [ ] Define language syntax and grammar (EBNF)
-- [ ] Implement lexer (tokenization)
-- [ ] Implement parser (AST construction)
-- [ ] Write example programs for testing
-- [ ] Validate grammar with ANTLR
+ANTLR is used only to verify grammar correctness.
+All compiler components are implemented by hand.
 
-## Phase 2: Semantic Analysis
-- [ ] Implement type checking and symbol table
-- [ ] Add struct and pointer semantics
-- [ ] Handle scope and variable lifetimes
-- [ ] Basic error reporting
+---
 
-## Phase 3: Code Generation
-- [ ] Integrate LLVM backend
-- [ ] Generate IR for expressions, control flow, and functions
-- [ ] Support structs and pointer deref in IR
-- [ ] Implement function calls and returns
+## Phase 1: Syntax and Grammar ✅
+- [x] Define language grammar (ANTLR4)
+- [x] Validate syntax using ANTLR parser
+- [x] CI grammar checks
+- [ ] Write a set of canonical example programs
 
-## Phase 4: Runtime & Builtins
-- [ ] Implement minimal runtime (I/O, memory allocation)
-- [ ] Add `allocate` and `print` builtins
-- [ ] Define calling conventions
+**Output:** Grammar locked. Syntax errors detected clearly.
 
-## Phase 5: Tooling & Testing
-- [ ] Add CLI interface for compilation
-- [ ] Write unit tests for lexer, parser, and IR
-- [ ] Benchmark simple programs
-- [ ] Document core language features
+---
 
-## Phase 6: Stretch Goals
-- [ ] Add optimization passes
-- [ ] Improve error diagnostics
-- [ ] Add modules or imports
-- [ ] Write standard library
+## Phase 2: Hand-Written Frontend (Parser)
+- [ ] Implement custom lexer
+- [ ] Implement custom recursive-descent parser
+- [ ] Build your own AST types
+- [ ] Track source positions for error reporting
+- [ ] AST dumper/pretty-printer
+
+**Output:** Full AST from source code.
+
+---
+
+## Phase 3: Semantic Analysis (Static Checks)
+- [ ] Symbol table with lexical scoping
+- [ ] Variable declarations and shadowing rules
+- [ ] Type checking (int, bool, double, char, struct, pointer)
+- [ ] Lvalue vs rvalue validation
+- [ ] Function signatures + return type checking
+- [ ] Struct field validation
+
+**Output:** Typed AST or precise semantic errors.
+
+---
+
+## Phase 4: LLVM IR Code Generation
+- [ ] Integrate LLVM API (builder)
+- [ ] Lower all expressions + statements to IR
+- [ ] Control flow: if/else, for, while
+- [ ] Function calls + returns
+- [ ] Struct layout + GEP for field access
+- [ ] Pointer load/store and dereference rules
+
+**Output:** Valid `.ll` or in-memory IR for execution.
+
+---
+
+## Phase 5: Runtime & Linking
+- [ ] Minimal runtime (I/O, allocation)
+- [ ] Link runtime into final binary
+- [ ] Document ABI decisions (calling conventions)
+
+**Output:** Executable that runs noname programs.
+
+---
+
+## Phase 6: Tooling & Tests
+- [ ] Compiler CLI: `nonamec input.nn -o output`
+- [ ] `--ast` and `--ir` debug output modes
+- [ ] Unit tests for lexer/parser/semantics
+- [ ] Integration tests: full compile + run
+- [ ] Example programs as part of CI
+
+**Output:** Stable development workflow and tooling.
+
+---
+
+## Phase 7: Stretch Goals (Optional)
+- [ ] LLVM optimization passes
+- [ ] Enhanced diagnostics (error underlines, hints)
+- [ ] Modules/imports
+- [ ] Standard library expansion
+- [ ] Editor support via LSP
+
+**Output:** Production-grade language features.
+
+---
+
+### Current Status Summary
+
+| Component | Status |
+|----------|--------|
+| Grammar | ✅ done |
+| Syntax verification via ANTLR | ✅ done |
+| Custom frontend | 🚧 next |
+| LLVM backend | ⏳ planned |
+| Tooling & runtime | ⏳ planned |
+
+---
+
+Progress begins at **Phase 2**.
