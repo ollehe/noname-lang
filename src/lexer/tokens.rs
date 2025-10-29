@@ -8,11 +8,14 @@ pub enum TokenType {
     Colon,            // :
     SemiColon,        // ;
     Dot,              // .
+    Comma,            // ,
+    DoubleColon,      // ::
     // Operators
     Arrow,          // ->
-    LogicOr,        // ||
-    LogicAnd,       // &&
-    Equality,       // ==
+    Or,             // 'or'
+    And,            // 'and'
+    EqualEqual,     // ==
+    BangEqual,      // !=
     LessThan,       // <
     GreaterThan,    // >
     LessOrEqual,    // <=
@@ -25,27 +28,52 @@ pub enum TokenType {
     Modulo,         // %
     Bang,           // !
     Ampersand,      // &
+    AtSign,         // @
+    Tilde,          // ~
+    ShiftLeft,      // <<
+    ShiftRight,     // >>
     // Keywords
-    Int64,  // int64
-    Double, // double
-    Bool,   // bool
-    Char,   // char
-    Def,    // def
-    Let,    // let
-    If,     // if
-    For,    // for
-    While,  // while
-    Return, // return
-    Null,   // null
-    True,
-    False,
+    Int,        // int
+    DoubleType, // double
+    Char,       // char
+    Bool,       // bool
+    String,     // string
+    Null,       // null
+    Let,        // let
+    Def,        // def
+    Struct,     // struct
+    Ref,        // ref
+    If,         // if
+    Else,       // else
+    For,        // for
+    While,      // while
+    Return,     // return
+    True,       // true
+    False,      // false
     // Literals
     Identifier(String),
-    Number(i64),
-    Float(f64),
+    IntLiteral(i64),
+    DoubleLiteral(f64),
     CharLiteral(char),
+    StringLiteral(String),
+    // Special
+    EOF,
 }
 
 pub struct Token {
-    pub token_word: TokenType,
+    token_type: TokenType,
+    pub lexeme: String,
+    pub line: usize,
+    pub column: usize,
+}
+
+impl Token {
+    pub fn new(token_type: TokenType, lexeme: String, line: usize, column: usize) -> Token {
+        Token {
+            token_type: token_type,
+            lexeme: lexeme,
+            line: line,
+            column: column,
+        }
+    }
 }

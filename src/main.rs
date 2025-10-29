@@ -1,3 +1,4 @@
-pub mod lexer;
-pub mod parser;
+mod lexer;
+use lexer::Lexer;
+
 fn main() {}
