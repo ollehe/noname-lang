@@ -1,4 +1,4 @@
-// This file contains the enums used for the parser
+// This file contains the enum and struct used for the lexer
 pub enum TokenType {
     // Punctuation and separators
     LeftBrace,        // {
@@ -59,9 +59,9 @@ pub enum TokenType {
     // Special
     EOF,
 }
-
+// Struct that contains the token type, the literal string and positional data
 pub struct Token {
-    token_type: TokenType,
+    pub token_type: TokenType,
     pub lexeme: String,
     pub line: usize,
     pub column: usize,
