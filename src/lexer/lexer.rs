@@ -5,13 +5,33 @@ pub struct Lexer {
 }
 
 impl Lexer {
+    pub fn new(tokens: Vec<Token>) -> Self {
+        Self { tokens }
+    }
+
     fn peek(&self, pos: usize, program: &String) -> Option<char> {
         return program.chars().nth(pos);
     }
+    fn is_whitespace(&self, c: char) -> bool {
+        return matches!(c, ' ' | '\t' | '\n' | '\r');
+    }
+    fn is_numeric(&self, c: char) -> bool {
+        return c.is_ascii_digit();
+    }
+    fn is_letter_or_underscore(&self, c: char) -> bool {
+        return c.is_ascii_alphabetic() || c == '_';
+    }
+    fn match_character(&self, c: char) {
+        if self.is_whitespace(c) {
+        } else if self.is_numeric(c) {
+        } else if self.is_letter_or_underscore(c) {
+        }
+    }
 
-    pub fn lex(&self, program: String, buffer: String, current_position: usize) -> Option<Lexer> {
+    fn lex(&self, program: String, buffer: String, current_position: usize) -> Option<Lexer> {
         let lexer = Lexer { tokens: Vec::new() };
         let current_char: char = self.peek(current_position, &program)?;
+        self.match_character(current_char);
 
         return Some(lexer);
     }
@@ -80,5 +100,33 @@ mod tests {
             test_lex.peek(pos, &test_string),
             test_lex.peek(pos, &test_string)
         );
+    }
+
+    #[test]
+    fn is_whitespace_whitespaces_classified() {
+        let test_lex = Lexer { tokens: Vec::new() };
+        let white_char_string = String::from(" \t\n\r");
+        assert!(white_char_string.chars().all(|c| test_lex.is_whitespace(c)))
+    }
+
+    #[test]
+    fn is_whitespace_no_whitespace_chars() {
+        let test_lex = Lexer { tokens: Vec::new() };
+        let white_char_string = String::from("as0dj3456öälksadf");
+        assert!(!white_char_string.chars().all(|c| test_lex.is_whitespace(c)))
+    }
+
+    #[test]
+    fn is_numeric_valid_arguments() {
+        let test_lex = Lexer { tokens: Vec::new() };
+        let numeric_string = String::from("1234567890");
+        assert!(numeric_string.chars().all(|c| test_lex.is_numeric(c)))
+    }
+
+    #[test]
+    fn is_numeric_invalid_arguments() {
+        let test_lex = Lexer { tokens: Vec::new() };
+        let numeric_string = String::from("agp¨kalrmkw±");
+        assert!(!numeric_string.chars().all(|c| test_lex.is_numeric(c)))
     }
 }
