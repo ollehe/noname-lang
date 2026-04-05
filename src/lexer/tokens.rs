@@ -57,7 +57,7 @@ pub enum TokenType {
     CharLiteral(char),
     StringLiteral(String),
     // Special
-    EOF,
+    Eof,
 }
 // Struct that contains the token type, the literal string and positional data
 pub struct Token {
