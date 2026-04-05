@@ -1,11 +1,11 @@
-name: ANTLR Grammar Check
+name: ANTLR Grammar Check and Cargo Test
 on: [pull_request]
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  build:
+  build_antlr_grammar_and_test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
         run: |
           echo "let x: int = 3;" | java org.antlr.v4.gui.TestRig NoName program -tree
 
-  build_and_test:
+  cargo_build_and_test:
     name: Rust project - latest
     runs-on: ubuntu-latest
     strategy:
