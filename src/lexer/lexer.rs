@@ -184,29 +184,30 @@ mod tests {
 
     #[test]
     fn is_whitespace_whitespaces_classified() {
-        let test_lex = Lexer::default();
         let white_char_string = String::from(" \t\n\r");
         assert!(white_char_string.chars().all(|c| whitespace_classifier(c)))
     }
 
     #[test]
     fn is_whitespace_no_whitespace_chars() {
-        let test_lex = Lexer::default();
         let white_char_string = String::from("as0dj3456öälksadf");
         assert!(!white_char_string.chars().all(|c| whitespace_classifier(c)))
     }
 
     #[test]
     fn is_numeric_valid_arguments() {
-        let test_lex = Lexer::default();
         let numeric_string = String::from("1234567890");
         assert!(numeric_string.chars().all(|c| numbers_classifier(c)))
     }
 
     #[test]
     fn is_numeric_invalid_arguments() {
-        let test_lex = Lexer::default();
         let numeric_string = String::from("agp¨kalrmkw±");
         assert!(!numeric_string.chars().all(|c| numbers_classifier(c)))
+    }
+
+    #[test]
+    fn is_numeric_dot_not_classified() {
+        assert!(!numbers_classifier('.'))
     }
 }
