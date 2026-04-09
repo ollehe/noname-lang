@@ -1,6 +1,7 @@
 use std::{iter::Peekable, str::Chars, usize};
 
-use super::tokens::{LexerError, Token, TokenType};
+use super::error::{LexerError, LexerErrorKind};
+use super::tokens::{Token, TokenType};
 
 /// Returns true for ASCII whitespace, enabling the scanner to skip spacing
 /// while keeping line/column tracking accurate.
@@ -18,12 +19,11 @@ fn identifier_classifier(c: char) -> bool {
     c.is_ascii_alphabetic() || c == '_'
 }
 
-/// Detects single-quote characters that delimit character or string
-/// literals.
+/// Detects single-quote characters that delimit character
 fn chars_classifier(c: char) -> bool {
     c == '\''
 }
-
+/// Detects double-quote characters that delimits strings
 fn string_classifier(c: char) -> bool {
     c == '"'
 }
@@ -85,12 +85,8 @@ impl Lexer {
     }
     /// Records a lexer error without halting the scan, allowing all errors
     /// in a program to be reported in a single pass.
-    fn add_error(&mut self, message: &str, line: usize, column: usize) {
-        self.errors.push(LexerError {
-            message: message.to_string(),
-            line,
-            column,
-        });
+    fn add_error(&mut self, kind: LexerErrorKind, line: usize, column: usize) {
+        self.errors.push(LexerError { kind, line, column });
     }
 
     /// Consumes characters from the iterator while the classifier predicate
@@ -122,13 +118,9 @@ impl Lexer {
             column += 1;
             // Skip whitespace
             if whitespace_classifier(c) {
-                // If new-line, skip and increment line number.
-                // Else, increment column number.
                 if c == '\n' {
                     line += 1;
                     column = 0;
-                } else {
-                    column += 1;
                 }
                 continue;
             } else if numbers_classifier(c) {

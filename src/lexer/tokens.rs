@@ -1,9 +1,3 @@
-// This file contains the enum and struct used for the lexer
-pub struct LexerError {
-    pub message: String,
-    pub line: usize,
-    pub column: usize,
-}
 pub enum TokenType {
     // Punctuation and separators
     LeftBrace,        // {
