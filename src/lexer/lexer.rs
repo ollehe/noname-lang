@@ -178,7 +178,7 @@ impl Lexer {
                 // TODO: peek at next char to form two-char tokens (==, !=, <=, >=, ->, ::, <<, >>)
                 // then emit the appropriate symbol token; add_error for unrecognized chars
             } else {
-                // TODO: add_error for unrecognized character
+                self.add_error(LexerErrorKind::UnrecognizedCharacter(c), line, column);
             }
         }
         self.add_token(Token::new(TokenType::Eof, String::new(), line, column));
