@@ -8,10 +8,10 @@ use super::tokens::{Token, TokenType};
 fn whitespace_classifier(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r')
 }
-/// Matches ASCII digits and a decimal dot, making it suitable for scanning
-/// numeric literals that may contain a single '.' character.
+/// Matches ASCII digits, used to identify the start of a numeric literal.
+/// The decimal dot is handled mid-scan by numeric_scanner, not here.
 fn numbers_classifier(c: char) -> bool {
-    c.is_ascii_digit() || c == '.'
+    c.is_ascii_digit()
 }
 /// Classifies ASCII alphabetic characters and underscore, covering the
 /// valid set for identifiers and keywords.
@@ -139,7 +139,11 @@ impl Lexer {
                 self.scan_lexeme(&mut chars, &mut lexeme, |c| {
                     numeric_scanner(c, &mut seen_dot)
                 });
-                // TODO: emit IntLiteral or DoubleLiteral token based on whether seen_dot is set
+                if seen_dot {
+                    self.add_token(Token::new(TokenType::DoubleType, lexeme, line, column));
+                } else {
+                    self.add_token(Token::new(TokenType::Int, lexeme, line, column));
+                }
             } else if identifier_classifier(c) {
                 fn identifier_scanner(c: char) -> bool {
                     identifier_classifier(c) || c.is_ascii_digit() || c == '_'
