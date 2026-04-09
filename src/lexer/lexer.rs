@@ -163,7 +163,14 @@ impl Lexer {
                 self.scan_lexeme(&mut chars, &mut lexeme, |c| {
                     character_scanner(c, &mut seen_char)
                 });
-                // TODO: consume closing ', validate lexeme is 'x' (len 3), emit CharLiteral or add_error
+                if !seen_char {
+                    self.add_error(LexerErrorKind::UnterminatedCharLiteral, line, column);
+                } else if chars.next() != Some('\'') {
+                    self.add_error(LexerErrorKind::UnterminatedCharLiteral, line, column);
+                } else {
+                    let ch = lexeme.chars().nth(1).unwrap();
+                    self.add_token(Token::new(TokenType::CharLiteral(ch), lexeme, line, column));
+                }
             } else if string_classifier(c) {
                 self.scan_lexeme(&mut chars, &mut lexeme, |c| !string_classifier(c));
                 // TODO: consume closing ", validate closing quote present, emit StringLiteral or add_error
