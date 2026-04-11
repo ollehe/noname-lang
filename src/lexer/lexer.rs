@@ -168,12 +168,24 @@ impl Lexer {
                 } else if chars.next() != Some('\'') {
                     self.add_error(LexerErrorKind::UnterminatedCharLiteral, line, column);
                 } else {
+                    // Get the char
                     let ch = lexeme.chars().nth(1).unwrap();
                     self.add_token(Token::new(TokenType::CharLiteral(ch), lexeme, line, column));
                 }
             } else if string_classifier(c) {
                 self.scan_lexeme(&mut chars, &mut lexeme, |c| !string_classifier(c));
-                // TODO: consume closing ", validate closing quote present, emit StringLiteral or add_error
+                if chars.next() != Some('"') {
+                    self.add_error(LexerErrorKind::UnterminatedStringLiteral, line, column);
+                } else {
+                    lexeme.push('"');
+                    // Use clone() to resolve ownership
+                    self.add_token(Token::new(
+                        TokenType::StringLiteral(lexeme.clone()),
+                        lexeme,
+                        line,
+                        column,
+                    ));
+                }
             } else if symbol_classifier(c) {
                 // TODO: peek at next char to form two-char tokens (==, !=, <=, >=, ->, ::, <<, >>)
                 // then emit the appropriate symbol token; add_error for unrecognized chars
