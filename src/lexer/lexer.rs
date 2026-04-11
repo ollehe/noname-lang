@@ -104,6 +104,31 @@ impl Lexer {
         }
     }
 
+    fn scan_numeric_literal(
+        &mut self,
+        chars: &mut Peekable<Chars<'_>>,
+        lexeme: &mut String,
+        line: usize,
+        column: usize,
+    ) {
+        let mut seen_dot = false;
+        self.scan_lexeme(chars, lexeme, |c| {
+            if c == '.' {
+                if seen_dot {
+                    return false;
+                }
+                seen_dot = true;
+                return true;
+            }
+            c.is_ascii_digit()
+        });
+        if seen_dot {
+            self.add_token(Token::new(TokenType::DoubleType, lexeme.clone(), line, column));
+        } else {
+            self.add_token(Token::new(TokenType::Int, lexeme.clone(), line, column));
+        }
+    }
+
     fn scan_char_literal(
         &mut self,
         chars: &mut Peekable<Chars<'_>>,
@@ -177,26 +202,7 @@ impl Lexer {
                 }
                 continue;
             } else if numbers_classifier(c) {
-                // Modify numeric classification to handle floating-point numbers
-                let mut seen_dot = false;
-                fn numeric_scanner(c: char, seen_dot: &mut bool) -> bool {
-                    if c == '.' {
-                        if *seen_dot {
-                            return false;
-                        }
-                        *seen_dot = true;
-                        return true;
-                    }
-                    c.is_ascii_digit()
-                }
-                self.scan_lexeme(&mut chars, &mut lexeme, |c| {
-                    numeric_scanner(c, &mut seen_dot)
-                });
-                if seen_dot {
-                    self.add_token(Token::new(TokenType::DoubleType, lexeme, line, column));
-                } else {
-                    self.add_token(Token::new(TokenType::Int, lexeme, line, column));
-                }
+                self.scan_numeric_literal(&mut chars, &mut lexeme, line, column);
             } else if identifier_classifier(c) {
                 fn identifier_scanner(c: char) -> bool {
                     identifier_classifier(c) || c.is_ascii_digit() || c == '_'
@@ -221,6 +227,43 @@ impl Lexer {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ── scan_numeric_literal ─────────────────────────────────────────────────
+
+    #[test]
+    fn numeric_literal_integer() {
+        let mut lexer = Lexer::default();
+        let mut chars = "23".chars().peekable();
+        let mut lexeme = String::from('1');
+        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        assert_eq!(lexer.tokens.len(), 1);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Int));
+        assert_eq!(lexer.tokens[0].lexeme, "123");
+        assert!(lexer.errors.is_empty());
+    }
+
+    #[test]
+    fn numeric_literal_double() {
+        let mut lexer = Lexer::default();
+        let mut chars = ".14".chars().peekable();
+        let mut lexeme = String::from('3');
+        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        assert_eq!(lexer.tokens.len(), 1);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
+        assert_eq!(lexer.tokens[0].lexeme, "3.14");
+        assert!(lexer.errors.is_empty());
+    }
+
+    #[test]
+    fn numeric_literal_stops_at_second_dot() {
+        let mut lexer = Lexer::default();
+        let mut chars = ".2.3".chars().peekable();
+        let mut lexeme = String::from('1');
+        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        assert_eq!(lexer.tokens.len(), 1);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
+        assert_eq!(lexer.tokens[0].lexeme, "1.2");
+    }
 
     // ── scan_char_literal ────────────────────────────────────────────────────
 
