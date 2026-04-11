@@ -104,7 +104,8 @@ impl Lexer {
         }
     }
 
-    fn scan_numeric_literal(
+    /// Method for scanning numerics.
+    fn scan_and_validate_numeric(
         &mut self,
         chars: &mut Peekable<Chars<'_>>,
         lexeme: &mut String,
@@ -112,6 +113,7 @@ impl Lexer {
         column: usize,
     ) {
         let mut seen_dot = false;
+        // Closure for capturing the . of Double or Int type tokens
         self.scan_lexeme(chars, lexeme, |c| {
             if c == '.' {
                 if seen_dot {
@@ -122,14 +124,21 @@ impl Lexer {
             }
             c.is_ascii_digit()
         });
+        //Validation of lexeme
         if seen_dot {
-            self.add_token(Token::new(TokenType::DoubleType, lexeme.clone(), line, column));
+            self.add_token(Token::new(
+                TokenType::DoubleType,
+                lexeme.clone(),
+                line,
+                column,
+            ));
         } else {
             self.add_token(Token::new(TokenType::Int, lexeme.clone(), line, column));
         }
     }
 
-    fn scan_char_literal(
+    /// Method for scanning characters
+    fn scan_and_validate_char(
         &mut self,
         chars: &mut Peekable<Chars<'_>>,
         lexeme: &mut String,
@@ -137,6 +146,7 @@ impl Lexer {
         column: usize,
     ) {
         let mut seen_char = false;
+        // Closure for capturing the character.
         self.scan_lexeme(chars, lexeme, |c| {
             if seen_char || c == '\'' {
                 false
@@ -145,6 +155,7 @@ impl Lexer {
                 true
             }
         });
+        // Validation
         if !seen_char {
             self.add_error(LexerErrorKind::UnterminatedCharLiteral, line, column);
         } else if chars.next() != Some('\'') {
@@ -160,15 +171,17 @@ impl Lexer {
             ));
         }
     }
-
-    fn scan_string_literal(
+    /// Method for scanning strings.
+    fn scan_and_validate_string(
         &mut self,
         chars: &mut Peekable<Chars<'_>>,
         lexeme: &mut String,
         line: usize,
         column: usize,
     ) {
+        // Scan
         self.scan_lexeme(chars, lexeme, |c| c != '"');
+        // Validate
         if chars.next() != Some('"') {
             self.add_error(LexerErrorKind::UnterminatedStringLiteral, line, column);
         } else {
@@ -182,10 +195,53 @@ impl Lexer {
         }
     }
 
-    /// Primary tokenization routine. Iterates over the program text, keeps
-    /// track of line/column positions, skips whitespace, and grows numeric
-    /// lexemes by delegating to `scan_lexeme`. Identifier and quote handling
-    /// stubs are left for future work.
+    fn scan_and_validate_identifier(
+        &mut self,
+        chars: &mut Peekable<Chars<'_>>,
+        lexeme: &mut String,
+        line: usize,
+        column: usize,
+    ) {
+        self.scan_lexeme(chars, lexeme, |c| {
+            identifier_classifier(c) || c.is_ascii_digit() || c == '_'
+        });
+        let token_type = match lexeme.as_str() {
+            "int" => TokenType::Int,
+            "double" => TokenType::DoubleType,
+            "char" => TokenType::Char,
+            "bool" => TokenType::Bool,
+            "string" => TokenType::String,
+            "null" => TokenType::Null,
+            "let" => TokenType::Let,
+            "def" => TokenType::Def,
+            "struct" => TokenType::Struct,
+            "ref" => TokenType::Ref,
+            "if" => TokenType::If,
+            "else" => TokenType::Else,
+            "for" => TokenType::For,
+            "while" => TokenType::While,
+            "return" => TokenType::Return,
+            "true" => TokenType::True,
+            "false" => TokenType::False,
+            "or" => TokenType::Or,
+            "and" => TokenType::And,
+            _ => TokenType::Identifier(lexeme.clone()),
+        };
+        self.add_token(Token::new(token_type, lexeme.clone(), line, column));
+    }
+
+    fn scan_and_validate_symbol(
+        &mut self,
+        chars: &mut Peekable<Chars<'_>>,
+        lexeme: &mut String,
+        line: usize,
+        column: usize,
+    ) {
+        self.scan_lexeme(chars, lexeme, |c| symbol_classifier(c));
+    }
+
+    /// Primary tokenization method. Iterates over the program text, keeps
+    /// track of line/column positions, skips whitespace.
     fn lex(&mut self, program: String) {
         let mut chars: Peekable<Chars<'_>> = program.chars().peekable();
         let mut line: usize = 0;
@@ -194,7 +250,7 @@ impl Lexer {
         while let Some(c) = chars.next() {
             let mut lexeme = String::from(c);
             column += 1;
-            // Skip whitespace
+            // Identify and dispatch to correct submethod.
             if whitespace_classifier(c) {
                 if c == '\n' {
                     line += 1;
@@ -202,20 +258,15 @@ impl Lexer {
                 }
                 continue;
             } else if numbers_classifier(c) {
-                self.scan_numeric_literal(&mut chars, &mut lexeme, line, column);
+                self.scan_and_validate_numeric(&mut chars, &mut lexeme, line, column);
             } else if identifier_classifier(c) {
-                fn identifier_scanner(c: char) -> bool {
-                    identifier_classifier(c) || c.is_ascii_digit() || c == '_'
-                }
-                self.scan_lexeme(&mut chars, &mut lexeme, |c| identifier_scanner(c));
-                // TODO: check lexeme against keyword list; emit keyword token or Identifier
+                self.scan_and_validate_identifier(&mut chars, &mut lexeme, line, column);
             } else if chars_classifier(c) {
-                self.scan_char_literal(&mut chars, &mut lexeme, line, column);
+                self.scan_and_validate_char(&mut chars, &mut lexeme, line, column);
             } else if string_classifier(c) {
-                self.scan_string_literal(&mut chars, &mut lexeme, line, column);
+                self.scan_and_validate_string(&mut chars, &mut lexeme, line, column);
             } else if symbol_classifier(c) {
-                // TODO: peek at next char to form two-char tokens (==, !=, <=, >=, ->, ::, <<, >>)
-                // then emit the appropriate symbol token; add_error for unrecognized chars
+                self.scan_and_validate_symbol(&mut chars, &mut lexeme, line, column);
             } else {
                 self.add_error(LexerErrorKind::UnrecognizedCharacter(c), line, column);
             }
@@ -235,7 +286,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = "23".chars().peekable();
         let mut lexeme = String::from('1');
-        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(matches!(lexer.tokens[0].token_type, TokenType::Int));
         assert_eq!(lexer.tokens[0].lexeme, "123");
@@ -247,7 +298,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = ".14".chars().peekable();
         let mut lexeme = String::from('3');
-        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
         assert_eq!(lexer.tokens[0].lexeme, "3.14");
@@ -259,7 +310,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = ".2.3".chars().peekable();
         let mut lexeme = String::from('1');
-        lexer.scan_numeric_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
         assert_eq!(lexer.tokens[0].lexeme, "1.2");
@@ -272,7 +323,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = "a'".chars().peekable();
         let mut lexeme = String::from('\'');
-        lexer.scan_char_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_char(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(matches!(
             lexer.tokens[0].token_type,
@@ -287,7 +338,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = "'".chars().peekable();
         let mut lexeme = String::from('\'');
-        lexer.scan_char_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_char(&mut chars, &mut lexeme, 0, 0);
         assert!(lexer.tokens.is_empty());
         assert_eq!(lexer.errors.len(), 1);
         assert!(matches!(
@@ -301,7 +352,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = "a".chars().peekable();
         let mut lexeme = String::from('\'');
-        lexer.scan_char_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_char(&mut chars, &mut lexeme, 0, 0);
         assert!(lexer.tokens.is_empty());
         assert_eq!(lexer.errors.len(), 1);
         assert!(matches!(
@@ -317,7 +368,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = r#"hello""#.chars().peekable();
         let mut lexeme = String::from('"');
-        lexer.scan_string_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_string(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(
             matches!(&lexer.tokens[0].token_type, TokenType::StringLiteral(s) if s == "\"hello\"")
@@ -331,7 +382,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = r#"""#.chars().peekable();
         let mut lexeme = String::from('"');
-        lexer.scan_string_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_string(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
         assert!(matches!(&lexer.tokens[0].token_type, TokenType::StringLiteral(s) if s == "\"\""));
         assert!(lexer.errors.is_empty());
@@ -342,7 +393,7 @@ mod tests {
         let mut lexer = Lexer::default();
         let mut chars = "hello".chars().peekable();
         let mut lexeme = String::from('"');
-        lexer.scan_string_literal(&mut chars, &mut lexeme, 0, 0);
+        lexer.scan_and_validate_string(&mut chars, &mut lexeme, 0, 0);
         assert!(lexer.tokens.is_empty());
         assert_eq!(lexer.errors.len(), 1);
         assert!(matches!(
