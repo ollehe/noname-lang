@@ -1,3 +1,7 @@
+# Lexer and Parser
+
+## Lexer
+
 Lexer role: convert characters → tokens that the parser consumes.
 
 Inputs: source text (string)
@@ -7,9 +11,9 @@ Token types come from your grammar keywords and operators:
 `LET STRUCT DEF IF ELSE RETURN WHILE FOR`
 `IDENTIFIER`
 `INTEGER DOUBLE CHAR BOOLEAN`
-symbols: `+ - * / % & | ^ << >> == != <= >= < > = <-`
+symbols: `+ - * / % & | ^ << >> == != <= >= < > = ! ~`
 `@ :: ->`
-punctuation: `{ } ( ) ; ,`
+punctuation: `{ } ( ) ; , :`
 
 Whitespace and comments skipped.
 
@@ -80,5 +84,3 @@ End:
 ```
 emit EOF
 ```
-
-This spec is enough to implement your lexer in any language.
