@@ -9,7 +9,7 @@ All compiler components are implemented by hand.
 - [x] Define language grammar (ANTLR4)
 - [x] Validate syntax using ANTLR parser
 - [x] CI grammar checks
-- [ ] Write a set of canonical example programs
+- [x] Write a set of canonical example programs
 
 **Output:** Grammar locked. Syntax errors detected clearly.
 
