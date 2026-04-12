@@ -237,7 +237,81 @@ impl Lexer {
         line: usize,
         column: usize,
     ) {
-        self.scan_lexeme(chars, lexeme, |c| symbol_classifier(c));
+        let first = lexeme.chars().next().unwrap();
+
+        let token_type = match first {
+            '=' => match chars.peek() {
+                Some('=') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::EqualEqual
+                }
+                _ => TokenType::Assign,
+            },
+            '!' => match chars.peek() {
+                Some('=') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::BangEqual
+                }
+                _ => TokenType::Bang,
+            },
+            '<' => match chars.peek() {
+                Some('=') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::LessOrEqual
+                }
+                Some('<') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::ShiftLeft
+                }
+                _ => TokenType::LessThan,
+            },
+            '>' => match chars.peek() {
+                Some('=') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::GreaterOrEqual
+                }
+                Some('>') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::ShiftRight
+                }
+                _ => TokenType::GreaterThan,
+            },
+            '-' => match chars.peek() {
+                Some('>') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::Arrow
+                }
+                _ => TokenType::Minus,
+            },
+            ':' => match chars.peek() {
+                Some(':') => {
+                    lexeme.push(chars.next().unwrap());
+                    TokenType::DoubleColon
+                }
+                _ => TokenType::Colon,
+            },
+            '+' => TokenType::Plus,
+            '*' => TokenType::Star,
+            '/' => TokenType::Divide,
+            '%' => TokenType::Modulo,
+            ',' => TokenType::Comma,
+            ';' => TokenType::SemiColon,
+            '(' => TokenType::LeftParenthesis,
+            ')' => TokenType::RightParenthesis,
+            '{' => TokenType::LeftBrace,
+            '}' => TokenType::RightBrace,
+            '&' => TokenType::Ampersand,
+            '|' => TokenType::Pipe,
+            '^' => TokenType::Caret,
+            '~' => TokenType::Tilde,
+            '@' => TokenType::AtSign,
+            _ => {
+                self.add_error(LexerErrorKind::UnrecognizedCharacter(first), line, column);
+                return;
+            }
+        };
+
+        self.add_token(Token::new(token_type, lexeme.clone(), line, column));
     }
 
     /// Primary tokenization method. Iterates over the program text, keeps

@@ -27,6 +27,8 @@ pub enum TokenType {
     Modulo,         // %
     Bang,           // !
     Ampersand,      // &
+    Pipe,           // |
+    Caret,          // ^
     AtSign,         // @
     Tilde,          // ~
     ShiftLeft,      // <<
