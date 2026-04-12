@@ -127,13 +127,18 @@ impl Lexer {
         //Validation of lexeme
         if seen_dot {
             self.add_token(Token::new(
-                TokenType::DoubleType,
+                TokenType::DoubleLiteral(lexeme.parse::<f64>().unwrap()),
                 lexeme.clone(),
                 line,
                 column,
             ));
         } else {
-            self.add_token(Token::new(TokenType::Int, lexeme.clone(), line, column));
+            self.add_token(Token::new(
+                TokenType::IntLiteral(lexeme.parse::<i64>().unwrap()),
+                lexeme.clone(),
+                line,
+                column,
+            ));
         }
     }
 
@@ -331,6 +336,10 @@ impl Lexer {
                     column = 0;
                 }
                 continue;
+            } else if c == '/' && chars.peek() == Some(&'/') {
+                while chars.peek().map_or(false, |&c| c != '\n') {
+                    chars.next();
+                }
             } else if numbers_classifier(c) {
                 self.scan_and_validate_numeric(&mut chars, &mut lexeme, line, column);
             } else if identifier_classifier(c) {
@@ -349,6 +358,12 @@ impl Lexer {
     }
 }
 
+pub fn scan(program: String) -> (Vec<Token>, Vec<LexerError>) {
+    let mut lexer = Lexer::default();
+    lexer.lex(program);
+    (lexer.tokens, lexer.errors)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -362,7 +377,7 @@ mod tests {
         let mut lexeme = String::from('1');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::Int));
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::IntLiteral(123)));
         assert_eq!(lexer.tokens[0].lexeme, "123");
         assert!(lexer.errors.is_empty());
     }
@@ -374,7 +389,7 @@ mod tests {
         let mut lexeme = String::from('3');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleLiteral(_)));
         assert_eq!(lexer.tokens[0].lexeme, "3.14");
         assert!(lexer.errors.is_empty());
     }
@@ -386,7 +401,7 @@ mod tests {
         let mut lexeme = String::from('1');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleType));
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleLiteral(_)));
         assert_eq!(lexer.tokens[0].lexeme, "1.2");
     }
 
@@ -505,5 +520,561 @@ mod tests {
     #[test]
     fn is_numeric_dot_not_classified() {
         assert!(!numbers_classifier('.'))
+    }
+
+    // ── scan_and_validate_identifier ─────────────────────────────────────────
+
+    #[test]
+    fn identifier_keyword_let() {
+        let mut lexer = Lexer::default();
+        let mut chars = "et".chars().peekable();
+        let mut lexeme = String::from('l');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Let));
+        assert_eq!(lexer.tokens[0].lexeme, "let");
+    }
+
+    #[test]
+    fn identifier_keyword_def() {
+        let mut lexer = Lexer::default();
+        let mut chars = "ef".chars().peekable();
+        let mut lexeme = String::from('d');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Def));
+    }
+
+    #[test]
+    fn identifier_keyword_struct() {
+        let mut lexer = Lexer::default();
+        let mut chars = "truct".chars().peekable();
+        let mut lexeme = String::from('s');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Struct));
+    }
+
+    #[test]
+    fn identifier_keyword_ref() {
+        let mut lexer = Lexer::default();
+        let mut chars = "ef".chars().peekable();
+        let mut lexeme = String::from('r');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Ref));
+    }
+
+    #[test]
+    fn identifier_keyword_if() {
+        let mut lexer = Lexer::default();
+        let mut chars = "f".chars().peekable();
+        let mut lexeme = String::from('i');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::If));
+    }
+
+    #[test]
+    fn identifier_keyword_else() {
+        let mut lexer = Lexer::default();
+        let mut chars = "lse".chars().peekable();
+        let mut lexeme = String::from('e');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Else));
+    }
+
+    #[test]
+    fn identifier_keyword_for() {
+        let mut lexer = Lexer::default();
+        let mut chars = "or".chars().peekable();
+        let mut lexeme = String::from('f');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::For));
+    }
+
+    #[test]
+    fn identifier_keyword_while() {
+        let mut lexer = Lexer::default();
+        let mut chars = "hile".chars().peekable();
+        let mut lexeme = String::from('w');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::While));
+    }
+
+    #[test]
+    fn identifier_keyword_return() {
+        let mut lexer = Lexer::default();
+        let mut chars = "eturn".chars().peekable();
+        let mut lexeme = String::from('r');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Return));
+    }
+
+    #[test]
+    fn identifier_keyword_true() {
+        let mut lexer = Lexer::default();
+        let mut chars = "rue".chars().peekable();
+        let mut lexeme = String::from('t');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::True));
+    }
+
+    #[test]
+    fn identifier_keyword_false() {
+        let mut lexer = Lexer::default();
+        let mut chars = "alse".chars().peekable();
+        let mut lexeme = String::from('f');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::False));
+    }
+
+    #[test]
+    fn identifier_keyword_or() {
+        let mut lexer = Lexer::default();
+        let mut chars = "r".chars().peekable();
+        let mut lexeme = String::from('o');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Or));
+    }
+
+    #[test]
+    fn identifier_keyword_and() {
+        let mut lexer = Lexer::default();
+        let mut chars = "nd".chars().peekable();
+        let mut lexeme = String::from('a');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::And));
+    }
+
+    #[test]
+    fn identifier_keyword_null() {
+        let mut lexer = Lexer::default();
+        let mut chars = "ull".chars().peekable();
+        let mut lexeme = String::from('n');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Null));
+    }
+
+    #[test]
+    fn identifier_user_defined() {
+        let mut lexer = Lexer::default();
+        let mut chars = "oo".chars().peekable();
+        let mut lexeme = String::from('f');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            &lexer.tokens[0].token_type,
+            TokenType::Identifier(s) if s == "foo"
+        ));
+        assert_eq!(lexer.tokens[0].lexeme, "foo");
+    }
+
+    #[test]
+    fn identifier_with_digits_and_underscore() {
+        let mut lexer = Lexer::default();
+        let mut chars = "_val_1".chars().peekable();
+        let mut lexeme = String::from('x');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            &lexer.tokens[0].token_type,
+            TokenType::Identifier(s) if s == "x_val_1"
+        ));
+    }
+
+    #[test]
+    fn identifier_stops_before_symbol() {
+        let mut lexer = Lexer::default();
+        let mut chars = "oo+".chars().peekable();
+        let mut lexeme = String::from('f');
+        lexer.scan_and_validate_identifier(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            &lexer.tokens[0].token_type,
+            TokenType::Identifier(s) if s == "foo"
+        ));
+        assert_eq!(chars.next(), Some('+'));
+    }
+
+    // ── scan_and_validate_symbol: two-char tokens ─────────────────────────────
+
+    #[test]
+    fn symbol_equal_equal() {
+        let mut lexer = Lexer::default();
+        let mut chars = "=".chars().peekable();
+        let mut lexeme = String::from('=');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::EqualEqual));
+        assert_eq!(lexer.tokens[0].lexeme, "==");
+    }
+
+    #[test]
+    fn symbol_bang_equal() {
+        let mut lexer = Lexer::default();
+        let mut chars = "=".chars().peekable();
+        let mut lexeme = String::from('!');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::BangEqual));
+        assert_eq!(lexer.tokens[0].lexeme, "!=");
+    }
+
+    #[test]
+    fn symbol_less_or_equal() {
+        let mut lexer = Lexer::default();
+        let mut chars = "=".chars().peekable();
+        let mut lexeme = String::from('<');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::LessOrEqual));
+        assert_eq!(lexer.tokens[0].lexeme, "<=");
+    }
+
+    #[test]
+    fn symbol_shift_left() {
+        let mut lexer = Lexer::default();
+        let mut chars = "<".chars().peekable();
+        let mut lexeme = String::from('<');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::ShiftLeft));
+        assert_eq!(lexer.tokens[0].lexeme, "<<");
+    }
+
+    #[test]
+    fn symbol_greater_or_equal() {
+        let mut lexer = Lexer::default();
+        let mut chars = "=".chars().peekable();
+        let mut lexeme = String::from('>');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::GreaterOrEqual
+        ));
+        assert_eq!(lexer.tokens[0].lexeme, ">=");
+    }
+
+    #[test]
+    fn symbol_shift_right() {
+        let mut lexer = Lexer::default();
+        let mut chars = ">".chars().peekable();
+        let mut lexeme = String::from('>');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::ShiftRight));
+        assert_eq!(lexer.tokens[0].lexeme, ">>");
+    }
+
+    #[test]
+    fn symbol_arrow() {
+        let mut lexer = Lexer::default();
+        let mut chars = ">".chars().peekable();
+        let mut lexeme = String::from('-');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Arrow));
+        assert_eq!(lexer.tokens[0].lexeme, "->");
+    }
+
+    #[test]
+    fn symbol_double_colon() {
+        let mut lexer = Lexer::default();
+        let mut chars = ":".chars().peekable();
+        let mut lexeme = String::from(':');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleColon));
+        assert_eq!(lexer.tokens[0].lexeme, "::");
+    }
+
+    // ── scan_and_validate_symbol: single-char fallback from two-char starters ─
+
+    #[test]
+    fn symbol_assign() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from('=');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Assign));
+        assert_eq!(lexer.tokens[0].lexeme, "=");
+    }
+
+    #[test]
+    fn symbol_bang() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from('!');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Bang));
+    }
+
+    #[test]
+    fn symbol_less_than() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from('<');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::LessThan));
+    }
+
+    #[test]
+    fn symbol_greater_than() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from('>');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::GreaterThan));
+    }
+
+    #[test]
+    fn symbol_minus() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from('-');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Minus));
+    }
+
+    #[test]
+    fn symbol_colon() {
+        let mut lexer = Lexer::default();
+        let mut chars = " ".chars().peekable();
+        let mut lexeme = String::from(':');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Colon));
+    }
+
+    // ── scan_and_validate_symbol: pure single-char ───────────────────────────
+
+    #[test]
+    fn symbol_plus() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('+');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Plus));
+    }
+
+    #[test]
+    fn symbol_star() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('*');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Star));
+    }
+
+    #[test]
+    fn symbol_divide() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('/');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Divide));
+    }
+
+    #[test]
+    fn symbol_modulo() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('%');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Modulo));
+    }
+
+    #[test]
+    fn symbol_comma() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from(',');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Comma));
+    }
+
+    #[test]
+    fn symbol_semicolon() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from(';');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::SemiColon));
+    }
+
+    #[test]
+    fn symbol_left_paren() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('(');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::LeftParenthesis
+        ));
+    }
+
+    #[test]
+    fn symbol_right_paren() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from(')');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::RightParenthesis
+        ));
+    }
+
+    #[test]
+    fn symbol_left_brace() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('{');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::LeftBrace));
+    }
+
+    #[test]
+    fn symbol_right_brace() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('}');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::RightBrace));
+    }
+
+    #[test]
+    fn symbol_ampersand() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('&');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Ampersand));
+    }
+
+    #[test]
+    fn symbol_pipe() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('|');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Pipe));
+    }
+
+    #[test]
+    fn symbol_caret() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('^');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Caret));
+    }
+
+    #[test]
+    fn symbol_tilde() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('~');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Tilde));
+    }
+
+    #[test]
+    fn symbol_at_sign() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('@');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::AtSign));
+    }
+
+    #[test]
+    fn symbol_unrecognized_produces_error() {
+        let mut lexer = Lexer::default();
+        let mut chars = "".chars().peekable();
+        let mut lexeme = String::from('§');
+        lexer.scan_and_validate_symbol(&mut chars, &mut lexeme, 0, 0);
+        assert!(lexer.tokens.is_empty());
+        assert_eq!(lexer.errors.len(), 1);
+        assert!(matches!(
+            lexer.errors[0].kind,
+            LexerErrorKind::UnrecognizedCharacter('§')
+        ));
+    }
+
+    // ── lex (integration) ────────────────────────────────────────────────────
+
+    #[test]
+    fn lex_empty_program_produces_eof() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::new());
+        assert_eq!(lexer.tokens.len(), 1);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Eof));
+    }
+
+    #[test]
+    fn lex_whitespace_only_produces_eof() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("   \t\n  "));
+        assert_eq!(lexer.tokens.len(), 1);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Eof));
+    }
+
+    #[test]
+    fn lex_integer_literal() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("42"));
+        assert_eq!(lexer.tokens.len(), 2);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::IntLiteral(42)));
+        assert_eq!(lexer.tokens[0].lexeme, "42");
+        assert!(matches!(lexer.tokens[1].token_type, TokenType::Eof));
+    }
+
+    #[test]
+    fn lex_keyword_and_identifier() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("let foo"));
+        assert_eq!(lexer.tokens.len(), 3);
+        assert!(matches!(lexer.tokens[0].token_type, TokenType::Let));
+        assert!(matches!(
+            &lexer.tokens[1].token_type,
+            TokenType::Identifier(s) if s == "foo"
+        ));
+        assert!(matches!(lexer.tokens[2].token_type, TokenType::Eof));
+    }
+
+    #[test]
+    fn lex_two_char_symbol_in_context() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("a==b"));
+        assert!(matches!(
+            &lexer.tokens[0].token_type,
+            TokenType::Identifier(s) if s == "a"
+        ));
+        assert!(matches!(lexer.tokens[1].token_type, TokenType::EqualEqual));
+        assert!(matches!(
+            &lexer.tokens[2].token_type,
+            TokenType::Identifier(s) if s == "b"
+        ));
+    }
+
+    #[test]
+    fn lex_newline_increments_line() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("a\nb"));
+        let eof = lexer.tokens.last().unwrap();
+        assert_eq!(eof.line, 1);
+    }
+
+    #[test]
+    fn lex_unrecognized_character_produces_error() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("§"));
+        assert!(lexer
+            .tokens
+            .iter()
+            .any(|t| matches!(t.token_type, TokenType::Eof)));
+        assert_eq!(lexer.errors.len(), 1);
+        assert!(matches!(
+            lexer.errors[0].kind,
+            LexerErrorKind::UnrecognizedCharacter('§')
+        ));
+    }
+
+    #[test]
+    fn lex_continues_after_error() {
+        let mut lexer = Lexer::default();
+        lexer.lex(String::from("§42"));
+        assert_eq!(lexer.errors.len(), 1);
+        assert!(lexer
+            .tokens
+            .iter()
+            .any(|t| matches!(t.token_type, TokenType::IntLiteral(_))));
     }
 }

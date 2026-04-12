@@ -6,7 +6,6 @@ pub enum TokenType {
     RightParenthesis, // )
     Colon,            // :
     SemiColon,        // ;
-    Dot,              // .
     Comma,            // ,
     DoubleColon,      // ::
     // Operators

@@ -1,4 +1,6 @@
 mod error;
 mod lexer;
 mod tokens;
-pub use lexer::lexer::Lexer;
+pub use self::error::{LexerError, LexerErrorKind};
+pub use self::lexer::scan;
+pub use self::tokens::{Token, TokenType};
