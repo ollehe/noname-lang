@@ -1,0 +1,19 @@
+// Loops — for and while control flow
+
+def sum_for(n: int) -> int {
+    let total: int = 0;
+    for (let i: int = 0; i <= n; i = i + 1) {
+        total = total + i;
+    }
+    return total;
+}
+
+def sum_while(n: int) -> int {
+    let total: int = 0;
+    let i: int = 0;
+    while (i <= n) {
+        total = total + i;
+        i = i + 1;
+    }
+    return total;
+}

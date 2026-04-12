@@ -1,0 +1,14 @@
+// Structs — declaration and field access via ->
+
+struct Point {
+    x: int,
+    y: int
+};
+
+def make_point(x: int, y: int) -> struct Point {
+    return { x: x, y: y };
+}
+
+def distance_squared(p: struct Point) -> int {
+    return p->x * p->x + p->y * p->y;
+}

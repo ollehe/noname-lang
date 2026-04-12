@@ -1,0 +1,19 @@
+// Pointers — @ type, ref and dereference
+
+def increment(n: int@) -> int {
+    let val: int = @n + 1;
+    return val;
+}
+
+def swap(a: int@, b: int@) -> int {
+    let tmp: int = @a;
+    let x: int = @b;
+    let y: int = tmp;
+    return 0;
+}
+
+def main() -> int {
+    let x: int = 10;
+    let result: int = increment(ref x);
+    return result;
+}

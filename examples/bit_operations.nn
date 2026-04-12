@@ -1,0 +1,25 @@
+// Bit operations — |, ^, &, <<, >>
+
+def set_flag(flags: int, mask: int) -> int {
+    return flags | mask;
+}
+
+def clear_flag(flags: int, mask: int) -> int {
+    return flags & ~mask;
+}
+
+def toggle_flag(flags: int, mask: int) -> int {
+    return flags ^ mask;
+}
+
+def shift_left(val: int, n: int) -> int {
+    return val << n;
+}
+
+def shift_right(val: int, n: int) -> int {
+    return val >> n;
+}
+
+def has_flag(flags: int, mask: int) -> bool {
+    return (flags & mask) != 0;
+}
