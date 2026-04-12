@@ -1,62 +1,67 @@
-# Lexer and Parser
+# Lexer
 
-## Lexer
+Role: convert source text → token stream consumed by the parser.
 
-Lexer role: convert characters → tokens that the parser consumes.
+Inputs: `String`
+Outputs: `(Vec<Token>, Vec<LexerError>)`
 
-Inputs: source text (string)
-Outputs: token stream: `(type, lexeme, position)`
+---
 
-Token types come from your grammar keywords and operators:
-`LET STRUCT DEF IF ELSE RETURN WHILE FOR`
-`IDENTIFIER`
-`INTEGER DOUBLE CHAR BOOLEAN`
-symbols: `+ - * / % & | ^ << >> == != <= >= < > = ! ~`
-`@ :: ->`
-punctuation: `{ } ( ) ; , :`
+## Token types
+
+Keywords: `let struct def if else return while for`
+Identifiers: `[A-Za-z_][A-Za-z0-9_]*`
+Literals: `INTEGER DOUBLE CHAR BOOLEAN STRING`
+Operators: `+ - * / % & | ^ << >> == != <= >= < > = ! ~`
+Symbols: `@ :: ->`
+Punctuation: `{ } ( ) ; , :`
 
 Whitespace and comments skipped.
 
 ---
 
-Design:
+## Design
 
-1. current index `i`
-2. peek current char
-3. classify and dispatch:
-
-   * whitespace → skip
-   * digits → number literal scan
-   * letters/underscore → identifier/keyword scan
-   * quotes → char literal scan
-   * operators → longest match rule
-   * else: error
-
-Longest match:
+Classify the current character and dispatch:
 
 ```
-if next two chars form '<<' or '>>' then emit SHIFT
-else if next two form '->' or '::' etc
-else check single symbols
+whitespace      → skip (track newlines for line counter)
+'//'            → skip until end of line
+digit           → scan number literal
+letter/_        → scan identifier or keyword
+'\''            → scan char literal
+'"'             → scan string literal
+operator/punct  → longest match
+else            → emit error, continue
 ```
 
-Identifier or keyword:
+### Longest match (symbols)
+
+```
+peek next char
+if current + next form a two-char token (==, !=, <=, >=, <<, >>, ->, ::)
+    consume both, emit two-char token
+else
+    emit single-char token
+```
+
+### Identifier / keyword
 
 ```
 read [A-Za-z_][A-Za-z0-9_]*
-if matches keyword table then token=keyword
-else token=IDENTIFIER
+if lexeme in keyword table → emit keyword token
+else                       → emit IDENTIFIER
 ```
 
-Number literal:
+### Number literal
 
 ```
 read digits
-if next is '.' then read decimal part
-emit INTEGER or DOUBLE based on presence of dot
+if next char is '.' → read decimal part, emit DOUBLE
+else                → emit INTEGER
 ```
 
-Char literal:
+### Char literal
 
 ```
 expect '\''
@@ -65,22 +70,24 @@ expect '\''
 emit CHAR
 ```
 
-Comments:
+### String literal
 
 ```
-if '//' then skip until end of line
+expect '"'
+read until '"'
+expect '"'
+emit STRING
 ```
 
-Emit token struct:
+---
+
+## Token struct
 
 ```
-type
-lexeme
-line, column   // track for errors
+type    // TokenType variant
+lexeme  // raw source text
+line    // 1-based line number
+column  // 1-based column number
 ```
 
-End:
-
-```
-emit EOF
-```
+Ends with an `EOF` token.
