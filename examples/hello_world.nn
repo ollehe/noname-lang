@@ -1,0 +1,7 @@
+// Hello world
+// Note: I/O is not yet implemented. This demonstrates a basic function
+// that returns a greeting string.
+
+def hello() -> string {
+    return "Hello, World!";
+}
