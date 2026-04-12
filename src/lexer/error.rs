@@ -13,7 +13,9 @@ impl fmt::Display for LexerErrorKind {
         match self {
             LexerErrorKind::UnrecognizedCharacter(c) => write!(f, "unrecognized character '{c}'"),
             LexerErrorKind::UnterminatedCharLiteral => write!(f, "unterminated character literal"),
-            LexerErrorKind::MultiCharLiteral => write!(f, "character literal contains more than one character"),
+            LexerErrorKind::MultiCharLiteral => {
+                write!(f, "character literal contains more than one character")
+            }
             LexerErrorKind::UnterminatedStringLiteral => write!(f, "unterminated string literal"),
             LexerErrorKind::MalformedNumber(s) => write!(f, "malformed number literal '{s}'"),
         }

@@ -377,7 +377,10 @@ mod tests {
         let mut lexeme = String::from('1');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::IntLiteral(123)));
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::IntLiteral(123)
+        ));
         assert_eq!(lexer.tokens[0].lexeme, "123");
         assert!(lexer.errors.is_empty());
     }
@@ -389,7 +392,10 @@ mod tests {
         let mut lexeme = String::from('3');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleLiteral(_)));
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::DoubleLiteral(_)
+        ));
         assert_eq!(lexer.tokens[0].lexeme, "3.14");
         assert!(lexer.errors.is_empty());
     }
@@ -401,7 +407,10 @@ mod tests {
         let mut lexeme = String::from('1');
         lexer.scan_and_validate_numeric(&mut chars, &mut lexeme, 0, 0);
         assert_eq!(lexer.tokens.len(), 1);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::DoubleLiteral(_)));
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::DoubleLiteral(_)
+        ));
         assert_eq!(lexer.tokens[0].lexeme, "1.2");
     }
 
@@ -1011,7 +1020,10 @@ mod tests {
         let mut lexer = Lexer::default();
         lexer.lex(String::from("42"));
         assert_eq!(lexer.tokens.len(), 2);
-        assert!(matches!(lexer.tokens[0].token_type, TokenType::IntLiteral(42)));
+        assert!(matches!(
+            lexer.tokens[0].token_type,
+            TokenType::IntLiteral(42)
+        ));
         assert_eq!(lexer.tokens[0].lexeme, "42");
         assert!(matches!(lexer.tokens[1].token_type, TokenType::Eof));
     }
