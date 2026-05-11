@@ -124,10 +124,10 @@ factor
 
 unary
 	: ('!' | '-' | '~' | '@' | REF ) unary
-	| call
+	| postfix
 	;
 
-call
+postfix
 	: primary postfix_part*
 	;
 

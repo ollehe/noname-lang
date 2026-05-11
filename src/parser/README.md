@@ -24,7 +24,7 @@ expression
                                           └─ term
                                                └─ factor
                                                     └─ unary
-                                                         └─ call
+                                                         └─ postfix
                                                               └─ primary
 ```
 
@@ -64,13 +64,13 @@ fn unary():
         op = advance()
         operand = unary()       // recurse
         return UnaryNode(op, operand)
-    return call()
+    return postfix()
 ```
 
-### Call and postfix
+### Postfix (calls, field access)
 
 ```
-fn call():
+fn postfix():
     expr = primary()
     loop:
         if peek() == '('  → parse argument list, wrap in CallNode
