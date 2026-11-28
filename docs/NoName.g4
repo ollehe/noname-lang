@@ -149,7 +149,7 @@ primary
 	;
 
 if_statement
-	: IF '(' expression ')' block (ELSE block)?
+	: IF '(' expression ')' block (ELSE (block | if_statement))?
 	;
 
 while_statement

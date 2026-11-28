@@ -29,7 +29,7 @@ pub struct FunctionDeclaration {
     pub name: String,
     pub arguments: Vec<(String, GenericType)>,
     pub return_type: GenericType,
-    pub body: Vec<Statement>,
+    pub body: Block,
 }
 
 /// A type with optional pointer wrapping. `int@@` has `pointer_depth = 2`.
@@ -63,6 +63,11 @@ pub enum Statement {
     ReturnStatement(ReturnStatement),
     WhileStatement(WhileStatement),
     Block(Block),
+}
+
+/// `{ statement* }` — also opens a new lexical scope.
+pub struct Block {
+    pub statements: Vec<Statement>,
 }
 
 /// `lhs = rhs;` — both sides are expressions.
@@ -138,20 +143,49 @@ pub enum PostfixOperation {
     PointerField(String),
 }
 
-// TODO: fill in fields. Grammar rules in NoName.g4.
-pub struct ForStatement {}
-pub struct IfStatement {}
-pub struct WhileStatement {}
-pub struct ReturnStatement {}
-pub struct Block {}
+/// `return [ value ];` — `None` for a bare `return;`.
+pub struct ReturnStatement {
+    pub return_statement: Option<Expression>,
+}
 
-// =====================================================================
-// NEXT STEPS (where you left off):
-//
-// 1. Fill in the statement struct fields above. Watch out for grammar
-//    rules where a slot accepts multiple forms — those need their own
-//    enum, not a single field.
-//
-// 2. Once the AST is complete: start the parser. See
-//    src/parser/README.md for the strategy.
-// =====================================================================
+/// `while (condition) { ... }`
+pub struct WhileStatement {
+    pub condition: Expression,
+    pub body: Block,
+}
+
+/// `if (condition) { ... } [ else { ... } | else if ... ]`
+pub struct IfStatement {
+    pub condition: Expression,
+    pub body: Block,
+    pub else_branch: Option<ElseBranch>,
+}
+
+/// What follows `else`: a plain block, or another `if` for `else if` chains.
+/// `If` is boxed because `IfStatement` contains itself directly here.
+pub enum ElseBranch {
+    Block(Block),
+    If(Box<IfStatement>),
+}
+
+/// `for ([init]; [condition]; [update]) { ... }` — every header slot is optional.
+pub struct ForStatement {
+    pub init: Option<ForInit>,
+    pub condition: Option<Expression>,
+    pub update: Option<ForUpdate>,
+    pub body: Block,
+}
+
+/// The first slot of a `for` header. Same AST types as the standalone
+/// statements — the grammar's `*_no_semi` variants differ only in syntax.
+pub enum ForInit {
+    Declaration(VariableDeclaration),
+    Assignment(VariableAssignment),
+    Expression(Expression),
+}
+
+/// The last slot of a `for` header. Unlike `ForInit`, no declarations.
+pub enum ForUpdate {
+    Assignment(VariableAssignment),
+    Expression(Expression),
+}
