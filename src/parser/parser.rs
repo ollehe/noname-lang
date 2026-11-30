@@ -20,7 +20,7 @@ impl Parser {
     pub fn advance(&mut self) -> &Token {
         let current_position = self.position;
         if self.peek().token_type != TokenType::Eof {
-            self.position += 1
+            self.position += 1;
         }
         &self.tokens[current_position]
     }
