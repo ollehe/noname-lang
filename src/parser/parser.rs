@@ -1,4 +1,7 @@
-use crate::lexer::{Token, TokenType};
+use crate::{
+    lexer::{Token, TokenType},
+    parser::{ParserError, ParserErrorKind},
+};
 
 pub struct Parser {
     tokens: Vec<Token>,
@@ -23,5 +26,20 @@ impl Parser {
             self.position += 1;
         }
         &self.tokens[current_position]
+    }
+
+    pub fn expect(&mut self, expected_token_type: TokenType) -> Result<&Token, ParserError> {
+        if self.peek().token_type == expected_token_type {
+            Ok(self.advance())
+        } else {
+            Err(ParserError {
+                kind: ParserErrorKind::ExpectedToken {
+                    expected: expected_token_type,
+                    found: self.peek().token_type.clone(),
+                },
+                line: self.peek().line,
+                column: self.peek().column,
+            })
+        }
     }
 }
