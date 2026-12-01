@@ -5,6 +5,7 @@
 //! precedence is enforced at parse time, not in the tree shape.
 
 /// A top-level construct in a program.
+#[derive(Debug, PartialEq)]
 pub enum Declaration {
     Variable(VariableDeclaration),
     Struct(StructDeclaration),
@@ -12,6 +13,7 @@ pub enum Declaration {
 }
 
 /// `let name: type [ = value ];`
+#[derive(Debug, PartialEq)]
 pub struct VariableDeclaration {
     pub name: String,
     pub variable_type: GenericType,
@@ -19,12 +21,14 @@ pub struct VariableDeclaration {
 }
 
 /// `struct Name { field: type, ... };`
+#[derive(Debug, PartialEq)]
 pub struct StructDeclaration {
     pub identifier: String,
     pub fields: Vec<(String, GenericType)>,
 }
 
 /// `def name(args) -> return_type { body }`
+#[derive(Debug, PartialEq)]
 pub struct FunctionDeclaration {
     pub name: String,
     pub arguments: Vec<(String, GenericType)>,
@@ -33,18 +37,21 @@ pub struct FunctionDeclaration {
 }
 
 /// A type with optional pointer wrapping. `int@@` has `pointer_depth = 2`.
+#[derive(Debug, PartialEq)]
 pub struct GenericType {
     pub base: BaseType,
     pub pointer_depth: usize,
 }
 
 /// The underlying type before any pointer wrapping.
+#[derive(Debug, PartialEq)]
 pub enum BaseType {
     Primitive(PrimitiveType),
     StructType(String),
 }
 
 /// Built-in primitive types.
+#[derive(Debug, PartialEq)]
 pub enum PrimitiveType {
     Double,
     Integer,
@@ -54,6 +61,7 @@ pub enum PrimitiveType {
 }
 
 /// Anything that appears inside a function body or block.
+#[derive(Debug, PartialEq)]
 pub enum Statement {
     VariableAssignment(VariableAssignment),
     VariableDeclaration(VariableDeclaration),
@@ -66,11 +74,13 @@ pub enum Statement {
 }
 
 /// `{ statement* }` — also opens a new lexical scope.
+#[derive(Debug, PartialEq)]
 pub struct Block {
     pub statements: Vec<Statement>,
 }
 
 /// `lhs = rhs;` — both sides are expressions.
+#[derive(Debug, PartialEq)]
 pub struct VariableAssignment {
     pub left_hand: Expression,
     pub right_hand: Expression,
@@ -82,6 +92,7 @@ pub struct VariableAssignment {
 /// (`logic_or`, `logic_and`, ..., `factor`, `unary`, `postfix`, `primary`);
 /// they're all collapsed into this single enum. Precedence and
 /// associativity live in the parser, not here.
+#[derive(Debug, PartialEq)]
 pub enum Expression {
     // Primary and literals
     Integer(i64),
@@ -104,6 +115,7 @@ pub enum Expression {
 /// Infix operators. The grammar separates these by precedence level; the AST
 /// keeps them in one flat list since the tree already encodes precedence
 /// structurally via nesting.
+#[derive(Debug, PartialEq)]
 pub enum BinaryOperation {
     Add,
     Subtract,
@@ -127,6 +139,7 @@ pub enum BinaryOperation {
 
 /// Prefix operators applied to a single operand. See `docs/DESIGN.md` for
 /// the rationale behind `@` (dereference) and `ref` (address-of).
+#[derive(Debug, PartialEq)]
 pub enum UnaryOperation {
     LogicalNot,
     Negate,
@@ -137,6 +150,7 @@ pub enum UnaryOperation {
 
 /// What follows a primary in a postfix chain: function-call arguments, or
 /// a field name accessed directly (`::`) or through a pointer (`->`).
+#[derive(Debug, PartialEq)]
 pub enum PostfixOperation {
     Arguments(Vec<Expression>),
     Field(String),
@@ -144,17 +158,20 @@ pub enum PostfixOperation {
 }
 
 /// `return [ value ];` — `None` for a bare `return;`.
+#[derive(Debug, PartialEq)]
 pub struct ReturnStatement {
     pub return_statement: Option<Expression>,
 }
 
 /// `while (condition) { ... }`
+#[derive(Debug, PartialEq)]
 pub struct WhileStatement {
     pub condition: Expression,
     pub body: Block,
 }
 
 /// `if (condition) { ... } [ else { ... } | else if ... ]`
+#[derive(Debug, PartialEq)]
 pub struct IfStatement {
     pub condition: Expression,
     pub body: Block,
@@ -163,12 +180,14 @@ pub struct IfStatement {
 
 /// What follows `else`: a plain block, or another `if` for `else if` chains.
 /// `If` is boxed because `IfStatement` contains itself directly here.
+#[derive(Debug, PartialEq)]
 pub enum ElseBranch {
     Block(Block),
     If(Box<IfStatement>),
 }
 
 /// `for ([init]; [condition]; [update]) { ... }` — every header slot is optional.
+#[derive(Debug, PartialEq)]
 pub struct ForStatement {
     pub init: Option<ForInit>,
     pub condition: Option<Expression>,
@@ -178,6 +197,7 @@ pub struct ForStatement {
 
 /// The first slot of a `for` header. Same AST types as the standalone
 /// statements — the grammar's `*_no_semi` variants differ only in syntax.
+#[derive(Debug, PartialEq)]
 pub enum ForInit {
     Declaration(VariableDeclaration),
     Assignment(VariableAssignment),
@@ -185,6 +205,7 @@ pub enum ForInit {
 }
 
 /// The last slot of a `for` header. Unlike `ForInit`, no declarations.
+#[derive(Debug, PartialEq)]
 pub enum ForUpdate {
     Assignment(VariableAssignment),
     Expression(Expression),

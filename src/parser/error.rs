@@ -2,7 +2,12 @@ use crate::lexer::TokenType;
 use std::fmt;
 
 pub enum ParserErrorKind {
-    ExpectedToken { expected: TokenType, found: TokenType },
+    ExpectedToken {
+        expected: TokenType,
+        found: TokenType,
+    },
+    ExpectedExpression(TokenType),
+    ExpectedIdentifier(TokenType),
 }
 
 impl fmt::Display for ParserErrorKind {
@@ -10,6 +15,12 @@ impl fmt::Display for ParserErrorKind {
         match self {
             ParserErrorKind::ExpectedToken { expected, found } => {
                 write!(f, "expected {expected}, found {found}")
+            }
+            ParserErrorKind::ExpectedExpression(found) => {
+                write!(f, "expected expression, found {found}")
+            }
+            ParserErrorKind::ExpectedIdentifier(found) => {
+                write!(f, "expected identifier, found {found}")
             }
         }
     }
