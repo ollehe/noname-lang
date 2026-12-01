@@ -18,7 +18,7 @@ All compiler components are implemented by hand.
 ## Phase 2: Hand-Written Frontend (Parser)
 - [x] Implement custom lexer
 - [ ] Implement custom recursive-descent parser
-- [ ] Build your own AST types
+- [x] Build your own AST types
 - [ ] Track source positions for error reporting
 - [ ] AST dumper/pretty-printer
 

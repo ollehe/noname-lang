@@ -459,6 +459,21 @@ mod tests {
         ));
     }
 
+    #[test]
+    #[ignore = "known bug: 'ab' reports UnterminatedCharLiteral"]
+    fn char_literal_multi_char() {
+        let mut lexer = Lexer::default();
+        let mut chars = "ab'".chars().peekable();
+        let mut lexeme = String::from('\'');
+        lexer.scan_and_validate_char(&mut chars, &mut lexeme, 0, 0);
+        assert!(lexer.tokens.is_empty());
+        assert_eq!(lexer.errors.len(), 1);
+        assert!(matches!(
+            lexer.errors[0].kind,
+            LexerErrorKind::MultiCharLiteral
+        ));
+    }
+
     // ── scan_string_literal ──────────────────────────────────────────────────
 
     #[test]

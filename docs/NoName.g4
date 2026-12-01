@@ -124,10 +124,10 @@ factor
 
 unary
 	: ('!' | '-' | '~' | '@' | REF ) unary
-	| call
+	| postfix
 	;
 
-call
+postfix
 	: primary postfix_part*
 	;
 
@@ -149,7 +149,7 @@ primary
 	;
 
 if_statement
-	: IF '(' expression ')' block (ELSE block)?
+	: IF '(' expression ')' block (ELSE (block | if_statement))?
 	;
 
 while_statement
