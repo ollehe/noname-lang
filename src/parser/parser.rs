@@ -1,6 +1,9 @@
 use crate::{
     lexer::{Token, TokenType},
-    parser::{ParserError, ParserErrorKind, ast::Expression},
+    parser::{
+        ParserError, ParserErrorKind,
+        ast::{Expression, UnaryOperation},
+    },
 };
 
 pub struct Parser {
@@ -113,6 +116,23 @@ impl Parser {
         }
         self.expect(TokenType::RightBrace)?;
         Ok(Expression::StructLiteral(fields))
+    }
+
+    fn unary(&mut self) -> Result<Expression, ParserError> {
+        let prefix = match self.peek().token_type {
+            TokenType::Bang => UnaryOperation::LogicalNot,
+            TokenType::Minus => UnaryOperation::Negate,
+            TokenType::Tilde => UnaryOperation::BitwiseNot,
+            TokenType::AtSign => UnaryOperation::Dereference,
+            TokenType::Ref => UnaryOperation::Reference,
+            _ => return self.postfix(),
+        };
+        self.advance();
+        Ok(Expression::UnaryOperation(prefix, Box::new(self.unary()?)))
+    }
+
+    fn postfix(&mut self) -> Result<Expression, ParserError> {
+        todo!();
     }
 }
 
